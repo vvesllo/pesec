@@ -5,6 +5,7 @@
 #include "literal_node.h"
 #include "binary_node.h"
 #include "variable_node.h"
+#include "assignment_node.h"
 #include "include/runtime/environment.h"
 
 typedef enum pesec_node_kind: char
@@ -12,6 +13,7 @@ typedef enum pesec_node_kind: char
     PESEC_NODE_KIND_LITERAL,
     PESEC_NODE_KIND_BINARY,
     PESEC_NODE_KIND_VARIABLE,
+    PESEC_NODE_KIND_ASSIGNMENT,
 } pesec_node_kind_t;
 
 typedef union pesec_node_data
@@ -19,6 +21,7 @@ typedef union pesec_node_data
     pesec_literal_node_t literal;
     pesec_binary_node_t binary;
     pesec_variable_node_t variable;
+    pesec_assignment_node_t assignment;
 } pesec_node_data_t;
 
 typedef struct pesec_node

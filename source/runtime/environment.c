@@ -13,7 +13,6 @@ pesec_environment_t pesec_environment_new()
 bool pesec_environment_push(
     pesec_environment_t* restrict environment,
     const pesec_string_view_t name,
-    const pesec_environment_kind_t kind,
     const pesec_environment_data_t data
 )
 {
@@ -21,7 +20,6 @@ bool pesec_environment_push(
     if (environment->size >= environment->capacity) return false;
 
     environment->items[environment->size].name = name;
-    environment->items[environment->size].kind = kind;
     environment->items[environment->size].data = data;
 
     environment->size += 1;

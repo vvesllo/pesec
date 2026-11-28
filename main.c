@@ -8,21 +8,16 @@ int main()
 {
     static pesec_ast_t ast = {0};
 
-    const pesec_node_id_t left = pesec_literal_node_new(&ast, 2);
-    const pesec_node_id_t right = pesec_variable_node_new(&ast, pesec_string_view_from("sex"));
+    const pesec_string_view_t name = pesec_string_view_from("sex");
 
-    const pesec_node_id_t root = pesec_binary_node_new(
-        &ast,
-        PESEC_BINARY_OPERATION_MUL,
-        left, right
-    );
+    const pesec_node_id_t new_value = pesec_literal_node_new(&ast, 420);
+    const pesec_node_id_t root = pesec_assignment_node_new(&ast, name, new_value);
 
     pesec_environment_t global_environment = pesec_environment_new();
 
     pesec_environment_push(
         &global_environment,
-        pesec_string_view_from("sex"),
-        PESEC_ENVIRONMENT_KIND_VARIABLE,
+        name,
         (pesec_environment_data_t){.value = 69.f}
     );
 

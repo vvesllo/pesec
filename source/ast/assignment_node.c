@@ -1,0 +1,45 @@
+#include "include/ast/assignment_node.h"
+#include "include/ast/ast.h"
+
+pesec_node_id_t pesec_assignment_node_new(
+    pesec_ast_t* restrict ast,
+    const pesec_string_view_t name,
+    const pesec_node_id_t value_node_id)
+{
+    if (ast->size >= PESEC_AST_CAPACITY)
+        return PESEC_NODE_ID_INVALID;
+
+    const pesec_node_id_t node_id = ast->size;
+
+    ast->nodes[node_id].kind = PESEC_NODE_KIND_ASSIGNMENT;
+    ast->nodes[node_id].data.assignment = (pesec_assignment_node_t)
+    {
+        .name = name,
+        .value_node_id = value_node_id,
+    };
+    ast->size += 1;
+
+    return node_id;
+}
+
+pesec_ast_result_t pesec_assignment_node_evaluate(
+    pesec_ast_t* restrict ast,
+    const pesec_node_t* restrict node,
+    pesec_value_t* restrict out,
+    pesec_environment_t* restrict environment
+)
+{
+    const pesec_ast_result_t result = pesec_ast_evaluate(ast, node->data.assignment.value_node_id, out, environment);
+
+    if (result != PESEC_AST_RESULT_SUCCESS) return result;
+
+    if (!pesec_environment_set(
+        environment,
+        node->data.assignment.name,
+        PESEC_ENVIRONMENT_KIND_VARIABLE,
+        (pesec_environment_data_t){.value = *out}
+    ))
+        return PESEC_AST_RESULT_ASSIGNMENT_FAILURE;
+
+    return PESEC_AST_RESULT_SUCCESS;
+}

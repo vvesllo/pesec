@@ -39,7 +39,6 @@ pesec_environment_t pesec_environment_new();
 bool pesec_environment_push(
     pesec_environment_t* restrict environment,
     pesec_string_view_t name,
-    pesec_environment_kind_t kind,
     pesec_environment_data_t data
 );
 

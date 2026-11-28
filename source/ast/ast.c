@@ -9,6 +9,7 @@ const char* pesec_ast_result_as_cstr(const pesec_ast_result_t result)
         case PESEC_AST_RESULT_INVALID_LITERAL: return "invalid literal";
         case PESEC_AST_RESULT_INVALID_OPERATION: return "invalid operation";
         case PESEC_AST_RESULT_VARIABLE_NOT_FOUND: return "variable not found";
+        case PESEC_AST_RESULT_ASSIGNMENT_FAILURE: return "assignment failure";
     }
     return "unknown result";
 }
@@ -28,6 +29,8 @@ pesec_ast_result_t pesec_ast_evaluate(
         case PESEC_NODE_KIND_LITERAL: return pesec_literal_node_evaluate(ast, node, out, environment);
         case PESEC_NODE_KIND_BINARY: return pesec_binary_node_evaluate(ast, node, out, environment);
         case PESEC_NODE_KIND_VARIABLE: return pesec_variable_node_evaluate(ast, node, out, environment);
-        default: return PESEC_AST_RESULT_INVALID_NODE_ID;
+        case PESEC_NODE_KIND_ASSIGNMENT: return pesec_assignment_node_evaluate(ast, node, out, environment);
     }
+
+    return PESEC_AST_RESULT_INVALID_NODE_ID;
 }
