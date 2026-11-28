@@ -33,12 +33,7 @@ pesec_ast_result_t pesec_assignment_node_evaluate(
 
     if (result != PESEC_AST_RESULT_SUCCESS) return result;
 
-    if (!pesec_environment_set(
-        environment,
-        node->data.assignment.name,
-        PESEC_ENVIRONMENT_KIND_VARIABLE,
-        (pesec_environment_data_t){.value = *out}
-    ))
+    if (!pesec_environment_set_variable(environment, node->data.assignment.name, *out))
         return PESEC_AST_RESULT_ASSIGNMENT_FAILURE;
 
     return PESEC_AST_RESULT_SUCCESS;

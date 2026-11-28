@@ -7,15 +7,15 @@
 typedef enum pesec_value_kind : char
 {
     PESEC_VALUE_KIND_NONE,
-    PESEC_VALUE_KIND_F64,
-    PESEC_VALUE_KIND_I64,
+    PESEC_VALUE_KIND_FLOATING,
+    PESEC_VALUE_KIND_INTEGER,
     PESEC_VALUE_KIND_BOOL,
 } pesec_value_kind_t;
 
 typedef union pesec_value_data
 {
-    double f64;
-    int64_t i64;
+    double floating;
+    int64_t integer;
     bool boolean;
 } pesec_value_data_t;
 
@@ -25,9 +25,9 @@ typedef struct pesec_value
     pesec_value_data_t data;
 } pesec_value_t;
 
-pesec_value_t pesec_value_new_f64(double f64);
+pesec_value_t pesec_value_new_floating(double f64);
 
-pesec_value_t pesec_value_new_i64(int64_t i64);
+pesec_value_t pesec_value_new_integer(int64_t i64);
 
 pesec_value_t pesec_value_new_bool(bool boolean);
 

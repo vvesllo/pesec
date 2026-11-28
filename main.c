@@ -3,22 +3,28 @@
 #include "include/ast/ast.h"
 #include "include/common/log.h"
 
-
 int main()
 {
     static pesec_ast_t ast = {0};
 
     const pesec_string_view_t name = pesec_string_view_from("sex");
 
-    const pesec_node_id_t new_value = pesec_literal_node_new(&ast, pesec_value_new_i64(420));
+    const pesec_node_id_t new_value = pesec_binary_node_new(
+        &ast,
+        PESEC_BINARY_OPERATION_DIV,
+        pesec_variable_node_new(&ast, name),
+        pesec_literal_node_new(&ast, pesec_value_new_integer(2))
+    );
+
     const pesec_node_id_t root = pesec_assignment_node_new(&ast, name, new_value);
 
     pesec_environment_t global_environment = pesec_environment_new();
 
-    pesec_environment_push(
+    const pesec_variable_t variable = pesec_variable_new_f64(name, 420.f);
+
+    pesec_environment_push_variable(
         &global_environment,
-        name,
-        (pesec_environment_data_t){.value = pesec_value_new_i64(69)}
+        variable
     );
 
     pesec_value_t value;
