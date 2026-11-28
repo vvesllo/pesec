@@ -1,0 +1,62 @@
+#include "include/ast/binary_node.h"
+#include "include/ast/ast.h"
+
+pesec_node_id_t pesec_binary_node_new(
+    pesec_ast_t* restrict ast,
+    const pesec_binary_operation_t operation,
+    const pesec_node_id_t left,
+    const pesec_node_id_t right
+)
+{
+    if (ast->size >= PESEC_AST_CAPACITY)
+        return PESEC_NODE_ID_INVALID;
+
+    const pesec_node_id_t node_id = ast->size;
+
+    ast->nodes[node_id].kind = PESEC_NODE_KIND_BINARY;
+    ast->nodes[node_id].data.binary = (pesec_binary_node_t)
+    {
+        .operation = operation,
+        .left = left,
+        .right = right,
+    };
+
+    ast->size += 1;
+
+    return node_id;
+}
+
+pesec_ast_result_t pesec_binary_node_evaluate(
+    pesec_ast_t* restrict ast,
+    const pesec_node_t* restrict node,
+    pesec_value_t* restrict out
+)
+{
+    pesec_value_t left, right;
+
+    pesec_ast_result_t result = pesec_ast_evaluate(ast, node->data.binary.left, &left);
+    if (result != PESEC_AST_RESULT_SUCCESS) return result;
+
+    result = pesec_ast_evaluate(ast, node->data.binary.right, &right);
+    if (result != PESEC_AST_RESULT_SUCCESS) return result;
+
+    switch (node->data.binary.operation)
+    {
+        case PESEC_BINARY_OPERATION_ADD:
+            *out = left + right;
+            break;
+        case PESEC_BINARY_OPERATION_SUB:
+            *out = left - right;
+            break;
+        case PESEC_BINARY_OPERATION_MUL:
+            *out = left * right;
+            break;
+        case PESEC_BINARY_OPERATION_DIV:
+            *out = left / right;
+            break;
+        default:
+            return PESEC_AST_RESULT_INVALID_OPERATION;
+    }
+
+    return PESEC_AST_RESULT_SUCCESS;
+}
