@@ -10,6 +10,7 @@ const char* pesec_ast_result_as_cstr(const pesec_ast_result_t result)
         case PESEC_AST_RESULT_INVALID_OPERATION: return "invalid operation";
         case PESEC_AST_RESULT_VARIABLE_NOT_FOUND: return "variable not found";
         case PESEC_AST_RESULT_ASSIGNMENT_FAILURE: return "assignment failure";
+        case PESEC_AST_RESULT_OPERATION_FAILURE: return "operation failure";
     }
     return "unknown result";
 }

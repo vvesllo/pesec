@@ -19,6 +19,7 @@ add_executable(pesec
         source/common/log.c
 
         source/runtime/value.c
+        source/runtime/operations.c
         source/runtime/environment.c
 )
 

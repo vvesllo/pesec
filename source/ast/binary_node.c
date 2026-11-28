@@ -1,5 +1,6 @@
 #include "include/ast/binary_node.h"
 #include "include/ast/ast.h"
+#include "include/runtime/operations.h"
 
 pesec_node_id_t pesec_binary_node_new(
     pesec_ast_t* restrict ast,
@@ -44,20 +45,22 @@ pesec_ast_result_t pesec_binary_node_evaluate(
     switch (node->data.binary.operation)
     {
         case PESEC_BINARY_OPERATION_ADD:
-            *out = left + right;
-            break;
+            return pesec_value_add(left, right, out)
+                       ? PESEC_AST_RESULT_SUCCESS
+                       : PESEC_AST_RESULT_OPERATION_FAILURE;
         case PESEC_BINARY_OPERATION_SUB:
-            *out = left - right;
-            break;
+            return pesec_value_sub(left, right, out)
+                       ? PESEC_AST_RESULT_SUCCESS
+                       : PESEC_AST_RESULT_OPERATION_FAILURE;
         case PESEC_BINARY_OPERATION_MUL:
-            *out = left * right;
-            break;
+            return pesec_value_mul(left, right, out)
+                       ? PESEC_AST_RESULT_SUCCESS
+                       : PESEC_AST_RESULT_OPERATION_FAILURE;
         case PESEC_BINARY_OPERATION_DIV:
-            *out = left / right;
-            break;
+            return pesec_value_div(left, right, out)
+                       ? PESEC_AST_RESULT_SUCCESS
+                       : PESEC_AST_RESULT_OPERATION_FAILURE;
         default:
             return PESEC_AST_RESULT_INVALID_OPERATION;
     }
-
-    return PESEC_AST_RESULT_SUCCESS;
 }
