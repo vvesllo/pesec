@@ -122,7 +122,7 @@ pesec_value_t pesec_variable_to_value(const pesec_variable_t* restrict variable)
         case PESEC_VARIABLE_KIND_U8: return pesec_value_new_integer(variable->data.u8);
         case PESEC_VARIABLE_KIND_U16: return pesec_value_new_integer(variable->data.u16);
         case PESEC_VARIABLE_KIND_U32: return pesec_value_new_integer(variable->data.u32);
-        case PESEC_VARIABLE_KIND_U64: return pesec_value_new_integer(variable->data.u64);
+        case PESEC_VARIABLE_KIND_U64: return pesec_value_new_integer((int64_t)variable->data.u64);
         case PESEC_VARIABLE_KIND_F32: return pesec_value_new_floating(variable->data.f32);
         case PESEC_VARIABLE_KIND_F64: return pesec_value_new_floating(variable->data.f64);
         case PESEC_VARIABLE_KIND_BOOL: return pesec_value_new_bool(variable->data.boolean);
@@ -133,91 +133,91 @@ pesec_value_t pesec_variable_to_value(const pesec_variable_t* restrict variable)
 // I hate this code
 // vvvvvvvvvvvvvvvv
 
-pesec_variable_result_t pesec_variable_assign_value(pesec_variable_t* restrict variable, const pesec_value_t value)
+bool pesec_variable_assign_value(pesec_variable_t* restrict variable, const pesec_value_t value)
 {
     if (value.kind == PESEC_VALUE_KIND_NONE)
     {
         variable->is_null = true;
         variable->data.boolean = false;
-        return PESEC_VARIABLE_RESULT_SUCCESS;
+        return true;
     }
 
     switch (variable->kind)
     {
         case PESEC_VARIABLE_KIND_I8: {
-            if (value.kind != PESEC_VALUE_KIND_INTEGER) return PESEC_VARIABLE_RESULT_TYPE_MISMATCH;
+            if (value.kind != PESEC_VALUE_KIND_INTEGER) return false;
             const int64_t int_value = value.data.integer;
-            if (int_value < INT8_MIN || int_value > INT8_MAX) return PESEC_VARIABLE_RESULT_VALUE_NOT_FITS;
+            if (int_value < INT8_MIN || int_value > INT8_MAX) return false;
             variable->data.i8 = (int8_t)int_value;
             break;
         }
         case PESEC_VARIABLE_KIND_I16: {
-            if (value.kind != PESEC_VALUE_KIND_INTEGER) return PESEC_VARIABLE_RESULT_TYPE_MISMATCH;
+            if (value.kind != PESEC_VALUE_KIND_INTEGER) return false;
             const int64_t int_value = value.data.integer;
-            if (int_value < INT16_MIN || int_value > INT16_MAX) return PESEC_VARIABLE_RESULT_VALUE_NOT_FITS;
+            if (int_value < INT16_MIN || int_value > INT16_MAX) return false;
             variable->data.i16 = (int16_t)int_value;
             break;
         }
         case PESEC_VARIABLE_KIND_I32: {
-            if (value.kind != PESEC_VALUE_KIND_INTEGER) return PESEC_VARIABLE_RESULT_TYPE_MISMATCH;
+            if (value.kind != PESEC_VALUE_KIND_INTEGER) return false;
             const int64_t int_value = value.data.integer;
-            if (int_value < INT32_MIN || int_value > INT32_MAX) return PESEC_VARIABLE_RESULT_VALUE_NOT_FITS;
+            if (int_value < INT32_MIN || int_value > INT32_MAX) return false;
             variable->data.i32 = (int32_t)int_value;
             break;
         }
         case PESEC_VARIABLE_KIND_I64: {
-            if (value.kind != PESEC_VALUE_KIND_INTEGER) return PESEC_VARIABLE_RESULT_TYPE_MISMATCH;
+            if (value.kind != PESEC_VALUE_KIND_INTEGER) return false;
             const int64_t int_value = value.data.integer;
-            if (int_value < INT64_MIN || int_value > INT64_MAX) return PESEC_VARIABLE_RESULT_VALUE_NOT_FITS;
+            if (int_value < INT64_MIN || int_value > INT64_MAX) return false;
             variable->data.i64 = (int64_t)int_value;
             break;
         }
         case PESEC_VARIABLE_KIND_U8: {
-            if (value.kind != PESEC_VALUE_KIND_INTEGER) return PESEC_VARIABLE_RESULT_TYPE_MISMATCH;
+            if (value.kind != PESEC_VALUE_KIND_INTEGER) return false;
             const int64_t int_value = value.data.integer;
-            if (int_value < 0 || int_value > UINT8_MAX) return PESEC_VARIABLE_RESULT_VALUE_NOT_FITS;
+            if (int_value < 0 || int_value > UINT8_MAX) return false;
             variable->data.u8 = (uint8_t)int_value;
             break;
         }
         case PESEC_VARIABLE_KIND_U16: {
-            if (value.kind != PESEC_VALUE_KIND_INTEGER) return PESEC_VARIABLE_RESULT_TYPE_MISMATCH;
+            if (value.kind != PESEC_VALUE_KIND_INTEGER) return false;
             const int64_t int_value = value.data.integer;
-            if (int_value < 0 || int_value > UINT16_MAX) return PESEC_VARIABLE_RESULT_VALUE_NOT_FITS;
+            if (int_value < 0 || int_value > UINT16_MAX) return false;
             variable->data.u16 = (uint16_t)int_value;
             break;
         }
         case PESEC_VARIABLE_KIND_U32: {
-            if (value.kind != PESEC_VALUE_KIND_INTEGER) return PESEC_VARIABLE_RESULT_TYPE_MISMATCH;
+            if (value.kind != PESEC_VALUE_KIND_INTEGER) return false;
             const int64_t int_value = value.data.integer;
-            if (int_value < 0 || int_value > UINT32_MAX) return PESEC_VARIABLE_RESULT_VALUE_NOT_FITS;
+            if (int_value < 0 || int_value > UINT32_MAX) return false;
             variable->data.u32 = (uint32_t)int_value;
             break;
         }
         case PESEC_VARIABLE_KIND_U64: {
-            if (value.kind != PESEC_VALUE_KIND_INTEGER) return PESEC_VARIABLE_RESULT_TYPE_MISMATCH;
+            if (value.kind != PESEC_VALUE_KIND_INTEGER) return false;
             const int64_t int_value = value.data.integer;
-            if (int_value < 0) return PESEC_VARIABLE_RESULT_VALUE_NOT_FITS;
+            if (int_value < 0) return false;
             variable->data.u64 = (uint64_t)int_value;
             break;
         }
         case PESEC_VARIABLE_KIND_F32:
             if (value.kind != PESEC_VALUE_KIND_FLOATING)
-                return PESEC_VARIABLE_RESULT_TYPE_MISMATCH;
+                return false;
             variable->data.f32 = (float)value.data.floating;
             break;
         case PESEC_VARIABLE_KIND_F64:
             if (value.kind != PESEC_VALUE_KIND_FLOATING)
-                return PESEC_VARIABLE_RESULT_TYPE_MISMATCH;
+                return false;
             variable->data.f64 = (double)value.data.floating;
             break;
         case PESEC_VARIABLE_KIND_BOOL:
-            if (value.kind != PESEC_VALUE_KIND_BOOL) return PESEC_VARIABLE_RESULT_TYPE_MISMATCH;
+            if (value.kind != PESEC_VALUE_KIND_BOOL) return false;
             variable->data.boolean = value.data.boolean;
             break;
         default:
-            return PESEC_VARIABLE_RESULT_TYPE_MISMATCH;
+            return false;
     }
 
     variable->is_null = false;
-    return PESEC_VARIABLE_RESULT_SUCCESS;
+    return true;
 }

@@ -39,7 +39,7 @@ bool pesec_environment_set_variable(
 
         if (pesec_string_view_equals(item->as.variable.name, name))
         {
-            pesec_variable_assign_value(&item->as.variable, value);
+            if (!pesec_variable_assign_value(&item->as.variable, value)) return false;
             return true;
         }
     }

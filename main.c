@@ -13,7 +13,7 @@ int main()
         &ast,
         PESEC_BINARY_OPERATION_DIV,
         pesec_variable_node_new(&ast, name),
-        pesec_literal_node_new(&ast, pesec_value_new_integer(2))
+        pesec_literal_node_new(&ast, pesec_value_new_floating(2))
     );
 
     const pesec_node_id_t root = pesec_assignment_node_new(&ast, name, new_value);

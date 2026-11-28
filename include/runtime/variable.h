@@ -6,13 +6,6 @@
 #include "value.h"
 #include "include/common/string_view.h"
 
-typedef enum pesec_variable_result : char
-{
-    PESEC_VARIABLE_RESULT_SUCCESS,
-    PESEC_VARIABLE_RESULT_TYPE_MISMATCH,
-    PESEC_VARIABLE_RESULT_VALUE_NOT_FITS,
-} pesec_variable_result_t;
-
 typedef enum pesec_variable_kind : char
 {
     PESEC_VARIABLE_KIND_I8,
@@ -74,6 +67,6 @@ pesec_variable_t pesec_variable_new_bool(pesec_string_view_t name, bool value);
 
 pesec_value_t pesec_variable_to_value(const pesec_variable_t* restrict variable);
 
-pesec_variable_result_t pesec_variable_assign_value(pesec_variable_t* restrict variable, pesec_value_t value);
+bool pesec_variable_assign_value(pesec_variable_t* restrict variable, pesec_value_t value);
 
 #endif // PESEC_VARIABLE_H
