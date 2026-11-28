@@ -2,6 +2,7 @@
 #define PESEC_BINARY_NODE_H
 
 #include "types.h"
+#include "include/runtime/environment.h"
 #include "include/runtime/value.h"
 
 typedef enum pesec_binary_operation
@@ -29,7 +30,8 @@ pesec_node_id_t pesec_binary_node_new(
 pesec_ast_result_t pesec_binary_node_evaluate(
     pesec_ast_t* restrict ast,
     const pesec_node_t* restrict node,
-    pesec_value_t* restrict out
+    pesec_value_t* restrict out,
+    pesec_environment_t* restrict environment
 );
 
 #endif // PESEC_BINARY_NODE_H

@@ -12,6 +12,13 @@ add_executable(pesec
         source/ast/types.c
         source/ast/literal_node.c
         source/ast/binary_node.c
+        source/ast/variable_node.c
+
+        source/common/string_view.c
+        source/common/log.c
+
+        source/runtime/value.c
+        source/runtime/environment.c
 )
 
 target_include_directories(pesec PRIVATE ${CMAKE_SOURCE_DIR})

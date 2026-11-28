@@ -8,6 +8,7 @@ const char* pesec_ast_result_as_cstr(const pesec_ast_result_t result)
         case PESEC_AST_RESULT_INVALID_NODE_ID: return "invalid node id";
         case PESEC_AST_RESULT_INVALID_LITERAL: return "invalid literal";
         case PESEC_AST_RESULT_INVALID_OPERATION: return "invalid operation";
+        case PESEC_AST_RESULT_VARIABLE_NOT_FOUND: return "variable not found";
     }
     return "unknown result";
 }
@@ -15,7 +16,8 @@ const char* pesec_ast_result_as_cstr(const pesec_ast_result_t result)
 pesec_ast_result_t pesec_ast_evaluate(
     pesec_ast_t* restrict ast,
     const pesec_node_id_t node_id,
-    pesec_value_t* restrict out
+    pesec_value_t* restrict out,
+    pesec_environment_t* restrict environment
 )
 {
     if (node_id == PESEC_NODE_ID_INVALID) return PESEC_AST_RESULT_INVALID_NODE_ID;
@@ -23,8 +25,9 @@ pesec_ast_result_t pesec_ast_evaluate(
     const pesec_node_t* node = &ast->nodes[node_id];
     switch (node->kind)
     {
-        case PESEC_NODE_KIND_LITERAL: return pesec_literal_node_evaluate(ast, node, out);
-        case PESEC_NODE_KIND_BINARY: return pesec_binary_node_evaluate(ast, node, out);
+        case PESEC_NODE_KIND_LITERAL: return pesec_literal_node_evaluate(ast, node, out, environment);
+        case PESEC_NODE_KIND_BINARY: return pesec_binary_node_evaluate(ast, node, out, environment);
+        case PESEC_NODE_KIND_VARIABLE: return pesec_variable_node_evaluate(ast, node, out, environment);
         default: return PESEC_AST_RESULT_INVALID_NODE_ID;
     }
 }

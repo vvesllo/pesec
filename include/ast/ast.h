@@ -4,17 +4,21 @@
 #include "types.h"
 #include "literal_node.h"
 #include "binary_node.h"
+#include "variable_node.h"
+#include "include/runtime/environment.h"
 
 typedef enum pesec_node_kind: char
 {
     PESEC_NODE_KIND_LITERAL,
     PESEC_NODE_KIND_BINARY,
+    PESEC_NODE_KIND_VARIABLE,
 } pesec_node_kind_t;
 
 typedef union pesec_node_data
 {
     pesec_literal_node_t literal;
     pesec_binary_node_t binary;
+    pesec_variable_node_t variable;
 } pesec_node_data_t;
 
 typedef struct pesec_node
@@ -31,6 +35,11 @@ typedef struct pesec_ast
 
 const char* pesec_ast_result_as_cstr(pesec_ast_result_t result);
 
-pesec_ast_result_t pesec_ast_evaluate(pesec_ast_t* restrict ast, pesec_node_id_t node_id, pesec_value_t* restrict out);
+pesec_ast_result_t pesec_ast_evaluate(
+    pesec_ast_t* restrict ast,
+    pesec_node_id_t node_id,
+    pesec_value_t* restrict out,
+    pesec_environment_t* restrict environment
+);
 
 #endif // PESEC_AST_H
