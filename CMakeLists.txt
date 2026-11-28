@@ -3,6 +3,8 @@ project(pesec C)
 
 set(CMAKE_C_STANDARD 23)
 
+add_compile_options(-Wall -Wextra -Werror -pedantic-errors)
+
 add_executable(pesec
         main.c
 )
