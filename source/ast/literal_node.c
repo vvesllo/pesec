@@ -21,8 +21,8 @@ pesec_node_id_t pesec_literal_node_new(pesec_ast_t* restrict ast, const pesec_va
 pesec_ast_result_t pesec_literal_node_evaluate(
     const pesec_ast_t* restrict ast,
     const pesec_node_t* restrict node,
-    pesec_value_t* restrict out,
-    const pesec_environment_t* restrict environment
+    const pesec_environment_t* restrict environment,
+    pesec_value_t* restrict out
 )
 {
     (void)ast;

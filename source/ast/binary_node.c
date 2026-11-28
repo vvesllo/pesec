@@ -27,18 +27,18 @@ pesec_node_id_t pesec_binary_node_new(
 }
 
 pesec_ast_result_t pesec_binary_node_evaluate(
-    pesec_ast_t* restrict ast,
+    const pesec_ast_t* restrict ast,
     const pesec_node_t* restrict node,
-    pesec_value_t* restrict out,
-    pesec_environment_t* restrict environment
+    pesec_environment_t* restrict environment,
+    pesec_value_t* restrict out
 )
 {
     pesec_value_t left, right;
 
-    pesec_ast_result_t result = pesec_ast_evaluate(ast, node->data.binary.left, &left, environment);
+    pesec_ast_result_t result = pesec_ast_evaluate(ast, node->data.binary.left, environment, &left);
     if (result != PESEC_AST_RESULT_SUCCESS) return result;
 
-    result = pesec_ast_evaluate(ast, node->data.binary.right, &right, environment);
+    result = pesec_ast_evaluate(ast, node->data.binary.right, environment, &right);
     if (result != PESEC_AST_RESULT_SUCCESS) return result;
 
     switch (node->data.binary.operation)

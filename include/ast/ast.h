@@ -39,10 +39,10 @@ typedef struct pesec_ast
 const char* pesec_ast_result_as_cstr(pesec_ast_result_t result);
 
 pesec_ast_result_t pesec_ast_evaluate(
-    pesec_ast_t* restrict ast,
+    const pesec_ast_t* restrict ast,
     pesec_node_id_t node_id,
-    pesec_value_t* restrict out,
-    pesec_environment_t* restrict environment
+    pesec_environment_t* restrict environment,
+    pesec_value_t* restrict out
 );
 
 #endif // PESEC_AST_H

@@ -23,13 +23,13 @@ pesec_node_id_t pesec_assignment_node_new(
 }
 
 pesec_ast_result_t pesec_assignment_node_evaluate(
-    pesec_ast_t* restrict ast,
+    const pesec_ast_t* restrict ast,
     const pesec_node_t* restrict node,
-    pesec_value_t* restrict out,
-    pesec_environment_t* restrict environment
+    pesec_environment_t* restrict environment,
+    pesec_value_t* restrict out
 )
 {
-    const pesec_ast_result_t result = pesec_ast_evaluate(ast, node->data.assignment.value_node_id, out, environment);
+    const pesec_ast_result_t result = pesec_ast_evaluate(ast, node->data.assignment.value_node_id, environment, out);
 
     if (result != PESEC_AST_RESULT_SUCCESS) return result;
 

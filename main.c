@@ -22,7 +22,7 @@ int main()
     );
 
     pesec_value_t value;
-    const pesec_ast_result_t result = pesec_ast_evaluate(&ast, root, &value, &global_environment);
+    const pesec_ast_result_t result = pesec_ast_evaluate(&ast, root, &global_environment, &value);
 
     if (result != PESEC_AST_RESULT_SUCCESS)
     {

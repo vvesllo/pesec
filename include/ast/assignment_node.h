@@ -19,10 +19,10 @@ pesec_node_id_t pesec_assignment_node_new(
 );
 
 pesec_ast_result_t pesec_assignment_node_evaluate(
-    pesec_ast_t* restrict ast,
+    const pesec_ast_t* restrict ast,
     const pesec_node_t* restrict node,
-    pesec_value_t* restrict out,
-    pesec_environment_t* restrict environment
+    pesec_environment_t* restrict environment,
+    pesec_value_t* restrict out
 );
 
 #endif // PESEC_ASSIGNMENT_NODE_H
