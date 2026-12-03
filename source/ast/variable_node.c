@@ -25,14 +25,8 @@ pesec_ast_result_t pesec_variable_node_evaluate(
 )
 {
     (void)ast;
-    const pesec_environment_entry_t* entry = pesec_environment_get(
-        environment,
-        node->data.variable.name
-    );
 
-    if (entry == nullptr)
-        return PESEC_AST_RESULT_VARIABLE_NOT_FOUND;
-
-    *out = entry->variable.value;
-    return PESEC_AST_RESULT_SUCCESS;
+    return pesec_environment_get(environment, node->data.variable.name, out)
+               ? PESEC_AST_RESULT_SUCCESS
+               : PESEC_AST_RESULT_VARIABLE_NOT_FOUND;
 }

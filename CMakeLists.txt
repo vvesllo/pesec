@@ -24,6 +24,7 @@ add_executable(pesec
         source/runtime/variable.c
         source/runtime/operations.c
         source/runtime/environment.c
+        source/runtime/scope.c
 )
 
 target_include_directories(pesec PRIVATE ${CMAKE_SOURCE_DIR})

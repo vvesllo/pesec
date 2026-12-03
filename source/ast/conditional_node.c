@@ -32,25 +32,34 @@ pesec_ast_result_t pesec_conditional_node_evaluate(
     pesec_value_t* restrict out
 )
 {
+    pesec_environment_push_scope(environment);
+
     pesec_value_t condition;
 
-    const pesec_ast_result_t result = pesec_ast_evaluate(
+    pesec_ast_result_t result = pesec_ast_evaluate(
         ast,
         node->data.conditional.condition,
         environment,
         &condition
     );
+
     if (result != PESEC_AST_RESULT_SUCCESS) return result;
 
     if (pesec_value_get_bool(&condition))
     {
-        return pesec_ast_evaluate(ast, node->data.conditional.then_body, environment, out);
+        result = pesec_ast_evaluate(ast, node->data.conditional.then_body, environment, out);
     }
-    if (node->data.conditional.else_body != PESEC_NODE_ID_INVALID)
+    else if (node->data.conditional.else_body != PESEC_NODE_ID_INVALID)
     {
-        return pesec_ast_evaluate(ast, node->data.conditional.else_body, environment, out);
+        result = pesec_ast_evaluate(ast, node->data.conditional.else_body, environment, out);
+    }
+    else
+    {
+        *out = pesec_value_new_none();
+        result = PESEC_AST_RESULT_SUCCESS;
     }
 
-    *out = pesec_value_new_none();
-    return PESEC_AST_RESULT_SUCCESS;
+    pesec_environment_pop_scope(environment);
+
+    return result;
 }
