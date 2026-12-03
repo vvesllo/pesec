@@ -7,25 +7,18 @@ int main()
 {
     static pesec_ast_t ast = {0};
 
-    const pesec_string_view_t name = pesec_string_view_from("sex");
+    const pesec_node_id_t condition = pesec_literal_node_new(&ast, pesec_value_new_bool(false));
+    const pesec_node_id_t then_body = pesec_literal_node_new(&ast, pesec_value_new_number(420));
+    const pesec_node_id_t else_body = pesec_literal_node_new(&ast, pesec_value_new_number(69));
 
-    const pesec_node_id_t new_value = pesec_binary_node_new(
+    const pesec_node_id_t root = pesec_conditional_node_new(
         &ast,
-        PESEC_BINARY_OPERATION_DIV,
-        pesec_variable_node_new(&ast, name),
-        pesec_literal_node_new(&ast, pesec_value_new_number(2))
+        condition,
+        then_body,
+        else_body
     );
- 
-    const pesec_node_id_t root = pesec_assignment_node_new(&ast, name, new_value);
 
     pesec_environment_t global_environment = pesec_environment_new();
-
-    const pesec_variable_t variable = pesec_variable_new(name, pesec_value_new_number(420.f));
-
-    pesec_environment_push_variable(
-        &global_environment,
-        variable
-    );
 
     pesec_value_t value;
     const pesec_ast_result_t result = pesec_ast_evaluate(&ast, root, &global_environment, &value);

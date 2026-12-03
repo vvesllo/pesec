@@ -6,6 +6,7 @@
 #include "binary_node.h"
 #include "variable_node.h"
 #include "assignment_node.h"
+#include "conditional_node.h"
 #include "sequence_node.h"
 #include "include/runtime/environment.h"
 
@@ -16,6 +17,7 @@ typedef enum pesec_node_kind: char
     PESEC_NODE_KIND_VARIABLE,
     PESEC_NODE_KIND_ASSIGNMENT,
     PESEC_NODE_KIND_SEQUENCE,
+    PESEC_NODE_KIND_CONDITIONAL,
 } pesec_node_kind_t;
 
 typedef union pesec_node_data
@@ -25,6 +27,7 @@ typedef union pesec_node_data
     pesec_variable_node_t variable;
     pesec_assignment_node_t assignment;
     pesec_sequence_node_t sequence;
+    pesec_conditional_node_t conditional;
 } pesec_node_data_t;
 
 typedef struct pesec_node
