@@ -26,13 +26,13 @@ pesec_value_t pesec_value_new_none()
     };
 }
 
-size_t pesec_value_to_cstr(const pesec_value_t* restrict value, char* restrict burger, const size_t size)
+size_t pesec_value_to_cstr(const pesec_value_t* restrict value, char* restrict buffer, const size_t size)
 {
     switch (value->kind)
     {
-        case PESEC_VALUE_KIND_NONE: return snprintf(burger, size, "<none>");
-        case PESEC_VALUE_KIND_NUMBER: return snprintf(burger, size, "<number:%lf>", value->data.number);
-        case PESEC_VALUE_KIND_BOOL: return snprintf(burger, size, "<bool:%s>", value->data.boolean ? "true" : "false");
+        case PESEC_VALUE_KIND_NONE: return snprintf(buffer, size, "<none>");
+        case PESEC_VALUE_KIND_NUMBER: return snprintf(buffer, size, "<number:%lf>", value->data.number);
+        case PESEC_VALUE_KIND_BOOL: return snprintf(buffer, size, "<bool:%s>", value->data.boolean ? "true" : "false");
     }
     return 0;
 }

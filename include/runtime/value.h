@@ -28,6 +28,6 @@ pesec_value_t pesec_value_new_bool(bool boolean);
 
 pesec_value_t pesec_value_new_none();
 
-size_t pesec_value_to_cstr(const pesec_value_t* restrict value, char* restrict burger, size_t size);
+size_t pesec_value_to_cstr(const pesec_value_t* restrict value, char* restrict buffer, size_t size);
 
 #endif // PESEC_VALUE_H

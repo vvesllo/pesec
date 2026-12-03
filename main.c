@@ -36,11 +36,11 @@ int main()
         return EXIT_FAILURE;
     }
 
-    constexpr size_t PESEC_VALUE_BURGER_MAX_CAPACITY = 1024;
-    char burger[PESEC_VALUE_BURGER_MAX_CAPACITY];
+    constexpr size_t PESEC_VALUE_BUFFER_MAX_CAPACITY = 1024;
+    char buffer[PESEC_VALUE_BUFFER_MAX_CAPACITY];
 
-    pesec_value_to_cstr(&value, burger, PESEC_VALUE_BURGER_MAX_CAPACITY);
+    pesec_value_to_cstr(&value, buffer, PESEC_VALUE_BUFFER_MAX_CAPACITY);
 
-    pesec_log("value: %s\n", burger);
+    pesec_log("value: %s\n", buffer);
     return EXIT_SUCCESS;
 }
