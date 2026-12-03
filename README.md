@@ -1,4 +1,4 @@
 ![logo.png](logo.png)
 <h3 align="center">
-PESEC - simple interpret language
+PESEC - simple weak-typed interpret language
 </h3>

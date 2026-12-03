@@ -9,8 +9,7 @@ pesec_node_id_t pesec_literal_node_new(pesec_ast_t* restrict ast, const pesec_va
     const pesec_node_id_t node_id = ast->size;
 
     ast->nodes[node_id].kind = PESEC_NODE_KIND_LITERAL;
-    ast->nodes[node_id].data.literal = (pesec_literal_node_t)
-    {
+    ast->nodes[node_id].data.literal = (pesec_literal_node_t) {
         .value = value
     };
     ast->size += 1;

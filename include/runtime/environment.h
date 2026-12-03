@@ -7,19 +7,9 @@
 
 static constexpr size_t PESEC_ENVIRONMENT_CAPACITY = 64;
 
-typedef enum pesec_environment_entry_kind : char
-{
-    PESEC_ENVIRONMENT_ENTRY_KIND_VARIABLE,
-    PESEC_ENVIRONMENT_ENTRY_KIND_TYPE,
-} pesec_environment_entry_kind_t;
-
 typedef struct pesec_environment_entry
 {
-    pesec_environment_entry_kind_t kind;
-    union
-    {
-        pesec_variable_t variable;
-    } as;
+    pesec_variable_t variable;
 } pesec_environment_entry_t;
 
 typedef struct pesec_environment pesec_environment_t;

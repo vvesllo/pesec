@@ -13,14 +13,14 @@ int main()
         &ast,
         PESEC_BINARY_OPERATION_DIV,
         pesec_variable_node_new(&ast, name),
-        pesec_literal_node_new(&ast, pesec_value_new_floating(2))
+        pesec_literal_node_new(&ast, pesec_value_new_number(2))
     );
-
+ 
     const pesec_node_id_t root = pesec_assignment_node_new(&ast, name, new_value);
 
     pesec_environment_t global_environment = pesec_environment_new();
 
-    const pesec_variable_t variable = pesec_variable_new_f64(name, 420.f);
+    const pesec_variable_t variable = pesec_variable_new(name, pesec_value_new_number(420.f));
 
     pesec_environment_push_variable(
         &global_environment,

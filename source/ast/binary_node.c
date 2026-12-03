@@ -15,8 +15,7 @@ pesec_node_id_t pesec_binary_node_new(
     const pesec_node_id_t node_id = ast->size;
 
     ast->nodes[node_id].kind = PESEC_NODE_KIND_BINARY;
-    ast->nodes[node_id].data.binary = (pesec_binary_node_t)
-    {
+    ast->nodes[node_id].data.binary = (pesec_binary_node_t){
         .operation = operation,
         .left = left,
         .right = right,

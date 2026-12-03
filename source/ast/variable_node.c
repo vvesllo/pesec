@@ -9,8 +9,7 @@ pesec_node_id_t pesec_variable_node_new(pesec_ast_t* restrict ast, const pesec_s
     const pesec_node_id_t node_id = ast->size;
 
     ast->nodes[node_id].kind = PESEC_NODE_KIND_VARIABLE;
-    ast->nodes[node_id].data.variable = (pesec_variable_node_t)
-    {
+    ast->nodes[node_id].data.variable = (pesec_variable_node_t){
         .name = name
     };
     ast->size += 1;
@@ -31,9 +30,9 @@ pesec_ast_result_t pesec_variable_node_evaluate(
         node->data.variable.name
     );
 
-    if (entry == nullptr || entry->kind != PESEC_ENVIRONMENT_ENTRY_KIND_VARIABLE)
+    if (entry == nullptr)
         return PESEC_AST_RESULT_VARIABLE_NOT_FOUND;
 
-    *out = pesec_variable_to_value(&entry->as.variable);
+    *out = entry->variable.value;
     return PESEC_AST_RESULT_SUCCESS;
 }

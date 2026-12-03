@@ -12,8 +12,7 @@ pesec_node_id_t pesec_assignment_node_new(
     const pesec_node_id_t node_id = ast->size;
 
     ast->nodes[node_id].kind = PESEC_NODE_KIND_ASSIGNMENT;
-    ast->nodes[node_id].data.assignment = (pesec_assignment_node_t)
-    {
+    ast->nodes[node_id].data.assignment = (pesec_assignment_node_t){
         .name = name,
         .value_node_id = value_node_id,
     };

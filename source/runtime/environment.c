@@ -18,8 +18,7 @@ bool pesec_environment_push_variable(
     // todo: hashing
     if (environment->size >= environment->capacity) return false;
 
-    environment->items[environment->size].as.variable = variable;
-    environment->items[environment->size].kind = PESEC_ENVIRONMENT_ENTRY_KIND_VARIABLE;
+    environment->items[environment->size].variable = variable;
 
     environment->size += 1;
 
@@ -35,11 +34,10 @@ bool pesec_environment_set_variable(
     for (size_t i = 0; i < environment->size; ++i)
     {
         pesec_environment_entry_t* item = &environment->items[i];
-        if (item->kind != PESEC_ENVIRONMENT_ENTRY_KIND_VARIABLE) continue;
 
-        if (pesec_string_view_equals(item->as.variable.name, name))
+        if (pesec_string_view_equals(item->variable.name, name))
         {
-            if (!pesec_variable_assign_value(&item->as.variable, value)) return false;
+            item->variable.value = value;
             return true;
         }
     }
@@ -56,8 +54,7 @@ const pesec_environment_entry_t* pesec_environment_get(
     {
         const pesec_environment_entry_t* item = &environment->items[i];
 
-        if (item->kind == PESEC_ENVIRONMENT_ENTRY_KIND_VARIABLE &&
-            pesec_string_view_equals(item->as.variable.name, name))
+        if (pesec_string_view_equals(item->variable.name, name))
             return item;
     }
 
