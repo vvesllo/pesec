@@ -1,7 +1,6 @@
 #include "include/runtime/environment.h"
 
 #include "include/ast/types.h"
-#include "include/common/log.h"
 
 
 pesec_environment_t pesec_environment_new()
@@ -50,7 +49,13 @@ bool pesec_environment_set_variable(
 {
     if (environment->size == 0) return false;
 
-    return pesec_scope_set(&environment->scopes[environment->size - 1], name, value);
+    for (size_t i = 0; i < environment->size; i++)
+    {
+        if (pesec_scope_set(&environment->scopes[environment->size - i - 1], name, value))
+            return true;
+    }
+
+    return false;
 }
 
 bool pesec_environment_get(
@@ -63,7 +68,8 @@ bool pesec_environment_get(
 
     for (size_t i = 0; i < environment->size; i++)
     {
-        if (pesec_scope_get(&environment->scopes[environment->size - i - 1], name, out)) return true;
+        if (pesec_scope_get(&environment->scopes[environment->size - i - 1], name, out))
+            return true;
     }
 
     return false;

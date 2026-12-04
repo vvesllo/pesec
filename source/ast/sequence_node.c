@@ -32,7 +32,7 @@ pesec_ast_result_t pesec_sequence_node_evaluate(
     {
         const pesec_node_t* next_node = &ast->nodes[next];
 
-        if (next_node->kind == PESEC_NODE_KIND_SEQUENCE)
+        if (next_node->kind != PESEC_NODE_KIND_SEQUENCE)
             return pesec_ast_evaluate(ast, next, environment, out);
 
         result = pesec_ast_evaluate(ast, next_node->data.sequence.body, environment, out);

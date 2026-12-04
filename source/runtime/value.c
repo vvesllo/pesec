@@ -22,7 +22,7 @@ pesec_value_t pesec_value_new_none()
 {
     return (pesec_value_t){
         .kind = PESEC_VALUE_KIND_NONE,
-        .data.boolean = false,
+        .data = {0},
     };
 }
 
@@ -44,7 +44,7 @@ size_t pesec_value_to_cstr(const pesec_value_t* restrict value, char* restrict b
     switch (value->kind)
     {
         case PESEC_VALUE_KIND_NONE: return snprintf(buffer, size, "<none>");
-        case PESEC_VALUE_KIND_NUMBER: return snprintf(buffer, size, "<number:%lf>", value->data.number);
+        case PESEC_VALUE_KIND_NUMBER: return snprintf(buffer, size, "<number:%.10g>", value->data.number);
         case PESEC_VALUE_KIND_BOOL: return snprintf(buffer, size, "<bool:%s>", value->data.boolean ? "true" : "false");
     }
     return 0;
