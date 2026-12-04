@@ -17,36 +17,62 @@ int main()
 {
     static pesec_ast_t ast = {0};
 
-    const pesec_string_view_t name = pesec_string_view_from("sex");
+    const pesec_string_view_t i_name = pesec_string_view_from("i");
+    const pesec_string_view_t sum_name = pesec_string_view_from("sum");
 
-    const pesec_node_id_t definition_node = pesec_definition_node_new(
+    const pesec_node_id_t i_definition_node = pesec_definition_node_new(
         &ast,
-        name,
-        pesec_literal_node_new(&ast, pesec_value_new_number(1337)),
+        i_name,
+        pesec_literal_node_new(&ast, pesec_value_new_number(10)),
         false
     );
 
-    const pesec_node_id_t conditional_node = pesec_conditional_node_new(
+    const pesec_node_id_t sum_definition_node = pesec_definition_node_new(
         &ast,
-        pesec_literal_node_new(&ast, pesec_value_new_bool(true)),
-        pesec_literal_node_new(&ast, pesec_value_new_number(420)),
-        pesec_literal_node_new(&ast, pesec_value_new_number(69))
+        sum_name,
+        pesec_literal_node_new(&ast, pesec_value_new_number(0)),
+        false
     );
 
-    const pesec_node_id_t binary_node = pesec_binary_node_new(
+    const pesec_node_id_t while_node = pesec_while_node_new(
         &ast,
-        PESEC_BINARY_OPERATION_ADD,
-        pesec_variable_node_new(&ast, name),
-        pesec_literal_node_new(&ast, pesec_value_new_number(0.67))
+        pesec_variable_node_new(&ast, i_name),
+        pesec_sequence_node_new(
+            &ast,
+            pesec_assignment_node_new(
+                &ast,
+                sum_name,
+                pesec_binary_node_new(
+                    &ast,
+                    PESEC_BINARY_OPERATION_ADD,
+                    pesec_variable_node_new(&ast, sum_name),
+                    pesec_variable_node_new(&ast, i_name)
+                )
+            ),
+            pesec_assignment_node_new(
+                &ast,
+                i_name,
+                pesec_binary_node_new(
+                    &ast,
+                    PESEC_BINARY_OPERATION_SUB,
+                    pesec_variable_node_new(&ast, i_name),
+                    pesec_literal_node_new(&ast, pesec_value_new_number(1))
+                )
+            )
+        )
     );
 
     const pesec_node_id_t root = pesec_sequence_node_new(
         &ast,
-        definition_node,
+        i_definition_node,
         pesec_sequence_node_new(
             &ast,
-            conditional_node,
-            binary_node
+            sum_definition_node,
+            pesec_sequence_node_new(
+                &ast,
+                while_node,
+                pesec_variable_node_new(&ast, sum_name)
+            )
         )
     );
 

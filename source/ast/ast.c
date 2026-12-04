@@ -35,6 +35,7 @@ pesec_ast_result_t pesec_ast_evaluate(
         case PESEC_NODE_KIND_SEQUENCE: return pesec_sequence_node_evaluate(ast, node, environment, out);
         case PESEC_NODE_KIND_CONDITIONAL: return pesec_conditional_node_evaluate(ast, node, environment, out);
         case PESEC_NODE_KIND_DEFINITION: return pesec_definition_node_evaluate(ast, node, environment, out);
+        case PESEC_NODE_KIND_WHILE: return pesec_while_node_evaluate(ast, node, environment, out);
     }
 
     return PESEC_AST_RESULT_INVALID_NODE_ID;

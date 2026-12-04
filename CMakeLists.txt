@@ -17,6 +17,7 @@ add_executable(pesec
         source/ast/sequence_node.c
         source/ast/conditional_node.c
         source/ast/definition_node.c
+        source/ast/while_node.c
 
         source/common/string_view.c
         source/common/log.c
