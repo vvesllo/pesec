@@ -1,11 +1,32 @@
 #include "include/runtime/scope.h"
 
-#include "include/common/log.h"
+#include <string.h>
+
+
+static size_t pesec_scope_index_from_hash(const size_t hash, const size_t capacity)
+{
+    return hash % capacity;
+}
+
+// FNV-1a hashing
+static size_t pesec_scope_hash(const pesec_string_view_t key)
+{
+    size_t hash = 2166136261u;
+
+    for (size_t i = 0; i < key.size; i++)
+    {
+        hash ^= (unsigned char)key.data[i];
+        hash *= 16777619u;
+    }
+
+    return hash;
+}
 
 pesec_scope_t pesec_scope_new()
 {
     return (pesec_scope_t){
         .items = {},
+        .occupied = {},
         .capacity = PESEC_SCOPE_CAPACITY,
         .size = 0,
     };
@@ -13,36 +34,48 @@ pesec_scope_t pesec_scope_new()
 
 void pesec_scope_reset(pesec_scope_t* restrict scope)
 {
+    memset(scope->occupied, false, scope->capacity * sizeof(scope->occupied[0]));
     scope->capacity = PESEC_SCOPE_CAPACITY;
     scope->size = 0;
 }
 
 bool pesec_scope_push(pesec_scope_t* restrict scope, const pesec_variable_t variable)
 {
-    // todo: hashing
     if (scope->size >= scope->capacity) return false;
 
-    for (size_t i = 0; i < scope->size; i++)
+    const size_t hash = pesec_scope_hash(variable.name);
+
+    for (size_t probe = 0; probe < scope->capacity; probe++)
     {
-        if (pesec_string_view_equals(scope->items[i].name, variable.name))
+        const size_t index = pesec_scope_index_from_hash(hash + probe, scope->capacity);
+        if (scope->occupied[index])
         {
-            return false;
+            if (pesec_string_view_equals(scope->items[index].name, variable.name))
+                return false;
+
+            continue;
         }
+
+        scope->occupied[index] = true;
+        scope->items[index] = variable;
+        scope->size += 1;
+
+        return true;
     }
 
-    scope->items[scope->size] = variable;
-    scope->size += 1;
-
-    return true;
+    return false;
 }
 
-bool pesec_scope_set(pesec_scope_t* restrict scope, const pesec_string_view_t name, pesec_value_t value)
+bool pesec_scope_set(pesec_scope_t* restrict scope, const pesec_string_view_t name, const pesec_value_t value)
 {
-    for (size_t i = 0; i < scope->size; i++)
-    {
-        pesec_variable_t* item = &scope->items[i];
+    const size_t hash = pesec_scope_hash(name);
 
-        if (pesec_string_view_equals(item->name, name))
+    for (size_t probe = 0; probe < scope->capacity; probe++)
+    {
+        const size_t index = pesec_scope_index_from_hash(hash + probe, scope->capacity);
+        pesec_variable_t* item = &scope->items[index];
+
+        if (scope->occupied[index] && pesec_string_view_equals(item->name, name))
         {
             item->value = value;
             return true;
@@ -54,11 +87,14 @@ bool pesec_scope_set(pesec_scope_t* restrict scope, const pesec_string_view_t na
 
 bool pesec_scope_get(const pesec_scope_t* restrict scope, const pesec_string_view_t name, pesec_value_t* restrict out)
 {
-    for (size_t i = 0; i < scope->size; i++)
-    {
-        const pesec_variable_t* item = &scope->items[i];
+    const size_t hash = pesec_scope_hash(name);
 
-        if (pesec_string_view_equals(item->name, name))
+    for (size_t probe = 0; probe < scope->capacity; probe++)
+    {
+        const size_t index = pesec_scope_index_from_hash(hash + probe, scope->capacity);
+        const pesec_variable_t* item = &scope->items[index];
+
+        if (scope->occupied[index] && pesec_string_view_equals(item->name, name))
         {
             *out = item->value;
             return true;

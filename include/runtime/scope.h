@@ -8,6 +8,7 @@ static constexpr size_t PESEC_SCOPE_CAPACITY = 64;
 
 typedef struct pesec_scope
 {
+    bool occupied[PESEC_SCOPE_CAPACITY];
     pesec_variable_t items[PESEC_SCOPE_CAPACITY];
     size_t capacity;
     size_t size;
