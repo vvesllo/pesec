@@ -15,7 +15,7 @@ static void print_value(const pesec_value_t* restrict value)
 
 int main()
 {
-    static pesec_ast_t ast = {0};
+    pesec_ast_t ast = pesec_ast_new();
 
     const pesec_string_view_t i_name = pesec_string_view_from("i");
     const pesec_string_view_t sum_name = pesec_string_view_from("sum");
@@ -62,31 +62,35 @@ int main()
         )
     );
 
-    const pesec_node_id_t root = pesec_sequence_node_new(
+    const pesec_node_id_t root = pesec_block_node_new(
         &ast,
-        i_definition_node,
         pesec_sequence_node_new(
             &ast,
-            sum_definition_node,
+            i_definition_node,
             pesec_sequence_node_new(
                 &ast,
-                while_node,
-                pesec_variable_node_new(&ast, sum_name)
+                sum_definition_node,
+                pesec_sequence_node_new(
+                    &ast,
+                    while_node,
+                    pesec_variable_node_new(&ast, sum_name)
+                )
             )
         )
     );
 
     pesec_environment_t global_environment = pesec_environment_new();
-    pesec_environment_push_scope(&global_environment);
 
     pesec_value_t value;
     const pesec_ast_result_t result = pesec_ast_evaluate(&ast, root, &global_environment, &value);
 
-    pesec_environment_pop_scope(&global_environment);
+    pesec_environment_destroy(&global_environment);
+
+    pesec_ast_destroy(&ast);
 
     if (result != PESEC_AST_RESULT_SUCCESS)
     {
-        pesec_log("execution error: %d (%s)", result, pesec_ast_result_as_cstr(result));
+        pesec_log("ast evaluating error: %d (%s)", result, pesec_ast_result_as_cstr(result));
         return EXIT_FAILURE;
     }
 

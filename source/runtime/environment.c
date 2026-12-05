@@ -12,6 +12,17 @@ pesec_environment_t pesec_environment_new()
     };
 }
 
+void pesec_environment_destroy(pesec_environment_t* restrict environment)
+{
+    for (size_t i = 0; i < environment->size; i++)
+    {
+        pesec_scope_destroy(&environment->scopes[i]);
+    }
+
+    environment->size = 0;
+    environment->capacity = PESEC_ENVIRONMENT_CAPACITY;
+}
+
 bool pesec_environment_push_scope(pesec_environment_t* restrict environment)
 {
     if (environment->size + 1 >= environment->capacity) return false;

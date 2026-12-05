@@ -1,5 +1,22 @@
 #include "include/ast/ast.h"
 
+
+pesec_ast_t pesec_ast_new()
+{
+    return (pesec_ast_t){
+        .nodes = {},
+        .capacity = PESEC_AST_CAPACITY,
+        .size = 0,
+    };
+}
+
+void pesec_ast_destroy(pesec_ast_t* restrict ast)
+{
+    ast->capacity = PESEC_AST_CAPACITY;
+    ast->size = 0;
+    // free allocated memory
+}
+
 const char* pesec_ast_result_as_cstr(const pesec_ast_result_t result)
 {
     switch (result)
@@ -36,6 +53,7 @@ pesec_ast_result_t pesec_ast_evaluate(
         case PESEC_NODE_KIND_CONDITIONAL: return pesec_conditional_node_evaluate(ast, node, environment, out);
         case PESEC_NODE_KIND_DEFINITION: return pesec_definition_node_evaluate(ast, node, environment, out);
         case PESEC_NODE_KIND_WHILE: return pesec_while_node_evaluate(ast, node, environment, out);
+        case PESEC_NODE_KIND_BLOCK: return pesec_block_node_evaluate(ast, node, environment, out);
     }
 
     return PESEC_AST_RESULT_INVALID_NODE_ID;

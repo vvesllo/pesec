@@ -16,6 +16,8 @@ typedef struct pesec_scope
 
 pesec_scope_t pesec_scope_new();
 
+void pesec_scope_destroy(pesec_scope_t* restrict scope);
+
 void pesec_scope_reset(pesec_scope_t* restrict scope);
 
 bool pesec_scope_push(pesec_scope_t* restrict scope, pesec_variable_t variable);

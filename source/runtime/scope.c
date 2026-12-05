@@ -32,6 +32,12 @@ pesec_scope_t pesec_scope_new()
     };
 }
 
+void pesec_scope_destroy(pesec_scope_t* restrict scope)
+{
+    pesec_scope_reset(scope);
+    // clear allocated memory
+}
+
 void pesec_scope_reset(pesec_scope_t* restrict scope)
 {
     memset(scope->occupied, false, scope->capacity * sizeof(scope->occupied[0]));

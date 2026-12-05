@@ -17,6 +17,8 @@ typedef struct pesec_environment
 
 pesec_environment_t pesec_environment_new();
 
+void pesec_environment_destroy(pesec_environment_t* restrict environment);
+
 bool pesec_environment_push_scope(pesec_environment_t* restrict environment);
 
 bool pesec_environment_pop_scope(pesec_environment_t* restrict environment);
