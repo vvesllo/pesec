@@ -32,36 +32,38 @@ pesec_ast_result_t pesec_while_node_evaluate(
 {
     pesec_environment_push_scope(environment);
 
-    pesec_value_t condition;
+    pesec_value_t condition = pesec_value_new_none();
+    pesec_ast_result_t result;
 
-    pesec_ast_result_t result = pesec_ast_evaluate(
-        ast,
-        node->data.while_.condition,
-        environment,
-        &condition
-    );
-
-    if (result == PESEC_AST_RESULT_SUCCESS)
+    while (true)
     {
-        while (pesec_value_get_bool(&condition))
+        result = pesec_ast_evaluate(
+            ast,
+            node->data.while_.condition,
+            environment,
+            &condition
+        );
+
+        if (result != PESEC_AST_RESULT_SUCCESS) break;
+
+        if (!pesec_value_get_bool(&condition))
         {
-            result = pesec_ast_evaluate(
-                ast,
-                node->data.while_.condition,
-                environment,
-                &condition
-            );
-
-            if (result != PESEC_AST_RESULT_SUCCESS) break;
-
-            result = pesec_ast_evaluate(ast, node->data.while_.loop_body, environment, out);
-
-            if (result != PESEC_AST_RESULT_SUCCESS) break;
+            result = PESEC_AST_RESULT_SUCCESS;
+            break;
         }
+
+        result = pesec_ast_evaluate(
+            ast,
+            node->data.while_.loop_body,
+            environment,
+            out
+        );
+
+        if (result != PESEC_AST_RESULT_SUCCESS) break;
     }
 
     pesec_environment_pop_scope(environment);
-
     *out = pesec_value_new_none();
+
     return result;
 }

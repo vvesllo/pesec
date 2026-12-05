@@ -34,8 +34,7 @@ pesec_ast_result_t pesec_conditional_node_evaluate(
 {
     pesec_environment_push_scope(environment);
 
-    pesec_value_t condition;
-
+    pesec_value_t condition = pesec_value_new_none();
     pesec_ast_result_t result = pesec_ast_evaluate(
         ast,
         node->data.conditional.condition,
