@@ -17,65 +17,11 @@ int main()
 {
     pesec_ast_t ast = pesec_ast_new();
 
-    const pesec_string_view_t i_name = pesec_string_view_from("i");
-    const pesec_string_view_t sum_name = pesec_string_view_from("sum");
-
-    const pesec_node_id_t i_definition_node = pesec_definition_node_new(
-        &ast,
-        i_name,
-        pesec_literal_node_new(&ast, pesec_value_new_number(10)),
-        false
-    );
-
-    const pesec_node_id_t sum_definition_node = pesec_definition_node_new(
-        &ast,
-        sum_name,
-        pesec_literal_node_new(&ast, pesec_value_new_number(0)),
-        false
-    );
-
-    const pesec_node_id_t while_node = pesec_while_node_new(
-        &ast,
-        pesec_variable_node_new(&ast, i_name),
-        pesec_sequence_node_new(
-            &ast,
-            pesec_assignment_node_new(
-                &ast,
-                sum_name,
-                pesec_binary_node_new(
-                    &ast,
-                    PESEC_BINARY_OPERATION_ADD,
-                    pesec_variable_node_new(&ast, sum_name),
-                    pesec_variable_node_new(&ast, i_name)
-                )
-            ),
-            pesec_assignment_node_new(
-                &ast,
-                i_name,
-                pesec_binary_node_new(
-                    &ast,
-                    PESEC_BINARY_OPERATION_SUB,
-                    pesec_variable_node_new(&ast, i_name),
-                    pesec_literal_node_new(&ast, pesec_value_new_number(1))
-                )
-            )
-        )
-    );
-
     const pesec_node_id_t root = pesec_block_node_new(
         &ast,
-        pesec_sequence_node_new(
+        pesec_literal_node_new(
             &ast,
-            i_definition_node,
-            pesec_sequence_node_new(
-                &ast,
-                sum_definition_node,
-                pesec_sequence_node_new(
-                    &ast,
-                    while_node,
-                    pesec_variable_node_new(&ast, sum_name)
-                )
-            )
+            pesec_value_new_string(pesec_string_new(pesec_string_view_from("Hello, World")))
         )
     );
 
