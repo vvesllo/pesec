@@ -83,6 +83,40 @@ pesec_string_t pesec_string_concat(const pesec_string_t* restrict left, const pe
     return string;
 }
 
+pesec_string_t pesec_string_repeat(const pesec_string_t* restrict string, const size_t count)
+{
+    const size_t size = string->size * count;
+    auto repeat_string = (pesec_string_t){
+        .data = {},
+        .capacity = PESEC_STRING_CAPACITY,
+        .size = size
+    };
+
+    if (size >= PESEC_STRING_CAPACITY)
+    {
+        repeat_string.capacity = size + 1;
+        repeat_string.data.allocated = (char*)malloc(repeat_string.capacity * sizeof(char));
+
+        if (repeat_string.data.allocated == nullptr)
+        {
+            repeat_string.capacity = PESEC_STRING_CAPACITY;
+            repeat_string.size = size;
+            return repeat_string;
+        }
+    }
+
+    char* dest = pesec_string_get_data(&repeat_string);
+
+    for (size_t i = 0; i < count; i++)
+    {
+        memcpy(dest + i * string->size, pesec_string_get_const_data(string), string->size);
+    }
+
+    dest[size] = '\0';
+
+    return repeat_string;
+}
+
 void pesec_string_destroy(pesec_string_t* restrict string)
 {
     if (pesec_string_is_allocated(string))

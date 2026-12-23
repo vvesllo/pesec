@@ -24,14 +24,14 @@ int main()
         &ast,
         pesec_binary_node_new(
             &ast,
-            PESEC_BINARY_OPERATION_ADD,
+            PESEC_BINARY_OPERATION_MUL,
             pesec_literal_node_new(
                 &ast,
-                pesec_value_new_string(pesec_string_new("Hello,", 6))
+                pesec_value_new_string(pesec_string_new("pesec!", 6))
             ),
             pesec_literal_node_new(
                 &ast,
-                pesec_value_new_string(pesec_string_new(" PESEC!", 7))
+                pesec_value_new_number(5)
             )
         )
     );
