@@ -34,7 +34,7 @@ pesec_string_t pesec_string_new(const char* restrict cstr, const size_t size)
     if (size >= PESEC_STRING_CAPACITY)
     {
         string.capacity = size + 1;
-        string.data.allocated = malloc(string.capacity * sizeof(char));
+        string.data.allocated = (char*)malloc(string.capacity * sizeof(char));
 
         if (string.data.allocated == nullptr)
         {
@@ -63,7 +63,7 @@ pesec_string_t pesec_string_concat(const pesec_string_t* restrict left, const pe
     if (size >= PESEC_STRING_CAPACITY)
     {
         string.capacity = size + 1;
-        string.data.allocated = malloc(string.capacity * sizeof(char));
+        string.data.allocated = (char*)malloc(string.capacity * sizeof(char));
 
         if (string.data.allocated == nullptr)
         {

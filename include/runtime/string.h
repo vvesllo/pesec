@@ -3,7 +3,7 @@
 
 #include "include/common/string_view.h"
 
-constexpr size_t PESEC_STRING_CAPACITY = 64;
+constexpr size_t PESEC_STRING_CAPACITY = 4;
 
 typedef struct pesec_string
 {

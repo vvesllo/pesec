@@ -31,14 +31,14 @@ int main()
             ),
             pesec_literal_node_new(
                 &ast,
-                pesec_value_new_string(pesec_string_new(" World!", 7))
+                pesec_value_new_string(pesec_string_new(" PESEC!", 7))
             )
         )
     );
 
     pesec_environment_t global_environment = pesec_environment_new();
 
-    pesec_value_t value;
+    pesec_value_t value = pesec_value_new_none();
     const pesec_ast_result_t result = pesec_ast_evaluate(&ast, root, &global_environment, &value);
 
     pesec_environment_destroy(&global_environment);
