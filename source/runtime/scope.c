@@ -40,8 +40,15 @@ void pesec_scope_destroy(pesec_scope_t* restrict scope)
 
 void pesec_scope_reset(pesec_scope_t* restrict scope)
 {
+    for (size_t i = 0; i < scope->capacity; i++)
+    {
+        if (scope->occupied[i])
+        {
+            pesec_value_decrease_ref(&scope->items[i].value);
+        }
+    }
+
     memset(scope->occupied, false, scope->capacity * sizeof(scope->occupied[0]));
-    scope->capacity = PESEC_SCOPE_CAPACITY;
     scope->size = 0;
 }
 
@@ -66,6 +73,8 @@ bool pesec_scope_push(pesec_scope_t* restrict scope, const pesec_variable_t vari
         scope->items[index] = variable;
         scope->size += 1;
 
+        pesec_value_increase_ref(&scope->items[index].value);
+
         return true;
     }
 
@@ -83,7 +92,9 @@ bool pesec_scope_set(pesec_scope_t* restrict scope, const pesec_string_view_t na
 
         if (scope->occupied[index] && pesec_string_view_equals(item->name, name))
         {
+            pesec_value_decrease_ref(&item->value);
             item->value = value;
+            pesec_value_increase_ref(&item->value);
             return true;
         }
     }
@@ -103,6 +114,7 @@ bool pesec_scope_get(const pesec_scope_t* restrict scope, const pesec_string_vie
         if (scope->occupied[index] && pesec_string_view_equals(item->name, name))
         {
             *out = item->value;
+            pesec_value_increase_ref(out);
             return true;
         }
     }

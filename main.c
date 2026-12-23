@@ -15,13 +15,24 @@ static void print_value(const pesec_value_t* restrict value)
 
 int main()
 {
+    /// valgrind checker:
+    // malloc(1);
+
     pesec_ast_t ast = pesec_ast_new();
 
     const pesec_node_id_t root = pesec_block_node_new(
         &ast,
-        pesec_literal_node_new(
+        pesec_binary_node_new(
             &ast,
-            pesec_value_new_string(pesec_string_new(pesec_string_view_from("Hello, World")))
+            PESEC_BINARY_OPERATION_ADD,
+            pesec_literal_node_new(
+                &ast,
+                pesec_value_new_string(pesec_string_new("Hello,", 6))
+            ),
+            pesec_literal_node_new(
+                &ast,
+                pesec_value_new_string(pesec_string_new(" World!", 7))
+            )
         )
     );
 
@@ -41,6 +52,7 @@ int main()
     }
 
     print_value(&value);
+    pesec_value_decrease_ref(&value);
 
     return EXIT_SUCCESS;
 }

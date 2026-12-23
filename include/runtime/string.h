@@ -17,7 +17,9 @@ typedef struct pesec_string
     size_t size;
 } pesec_string_t;
 
-pesec_string_t pesec_string_new(pesec_string_view_t string_view);
+pesec_string_t pesec_string_new(const char* restrict cstr, size_t size);
+
+pesec_string_t pesec_string_concat(const pesec_string_t* restrict left, const pesec_string_t* restrict right);
 
 void pesec_string_destroy(pesec_string_t* restrict string);
 

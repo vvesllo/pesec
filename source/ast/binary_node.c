@@ -36,30 +36,43 @@ pesec_ast_result_t pesec_binary_node_evaluate(
     pesec_value_t left, right;
 
     pesec_ast_result_t result = pesec_ast_evaluate(ast, node->data.binary.left, environment, &left);
-    if (result != PESEC_AST_RESULT_SUCCESS) return result;
+    if (result != PESEC_AST_RESULT_SUCCESS) goto finnish;
 
     result = pesec_ast_evaluate(ast, node->data.binary.right, environment, &right);
-    if (result != PESEC_AST_RESULT_SUCCESS) return result;
+    if (result != PESEC_AST_RESULT_SUCCESS) goto finnish;
 
     switch (node->data.binary.operation)
     {
         case PESEC_BINARY_OPERATION_ADD:
-            return pesec_value_add(left, right, out)
-                       ? PESEC_AST_RESULT_SUCCESS
-                       : PESEC_AST_RESULT_OPERATION_FAILURE;
+            result = pesec_value_add(&left, &right, out)
+                         ? PESEC_AST_RESULT_SUCCESS
+                         : PESEC_AST_RESULT_OPERATION_FAILURE;
+            break;
         case PESEC_BINARY_OPERATION_SUB:
-            return pesec_value_sub(left, right, out)
-                       ? PESEC_AST_RESULT_SUCCESS
-                       : PESEC_AST_RESULT_OPERATION_FAILURE;
+            result = pesec_value_sub(&left, &right, out)
+                         ? PESEC_AST_RESULT_SUCCESS
+                         : PESEC_AST_RESULT_OPERATION_FAILURE;
+            break;
         case PESEC_BINARY_OPERATION_MUL:
-            return pesec_value_mul(left, right, out)
-                       ? PESEC_AST_RESULT_SUCCESS
-                       : PESEC_AST_RESULT_OPERATION_FAILURE;
+            result = pesec_value_mul(&left, &right, out)
+                         ? PESEC_AST_RESULT_SUCCESS
+                         : PESEC_AST_RESULT_OPERATION_FAILURE;
+            break;
         case PESEC_BINARY_OPERATION_DIV:
-            return pesec_value_div(left, right, out)
-                       ? PESEC_AST_RESULT_SUCCESS
-                       : PESEC_AST_RESULT_OPERATION_FAILURE;
+            result = pesec_value_div(&left, &right, out)
+                         ? PESEC_AST_RESULT_SUCCESS
+                         : PESEC_AST_RESULT_OPERATION_FAILURE;
+            break;
         default:
-            return PESEC_AST_RESULT_INVALID_OPERATION;
+            *out = pesec_value_new_none();
+            result = PESEC_AST_RESULT_INVALID_OPERATION;
+            break;
     }
+
+finnish:
+
+    pesec_value_decrease_ref(&left);
+    pesec_value_decrease_ref(&right);
+
+    return result;
 }

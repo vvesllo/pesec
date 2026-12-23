@@ -23,30 +23,62 @@ static const char* pesec_string_get_const_data(const pesec_string_t* restrict st
                : string->data.buffer;
 }
 
-pesec_string_t pesec_string_new(const pesec_string_view_t string_view)
+pesec_string_t pesec_string_new(const char* restrict cstr, const size_t size)
 {
     auto string = (pesec_string_t){
         .data = {},
         .capacity = PESEC_STRING_CAPACITY,
-        .size = 0
+        .size = size
     };
 
-    if (string_view.size >= PESEC_STRING_CAPACITY)
+    if (size >= PESEC_STRING_CAPACITY)
     {
-        string.capacity = string_view.size + 1;
+        string.capacity = size + 1;
         string.data.allocated = malloc(string.capacity * sizeof(char));
 
         if (string.data.allocated == nullptr)
         {
             string.capacity = PESEC_STRING_CAPACITY;
-            string.size = 0;
+            string.size = size;
             return string;
         }
     }
 
     char* dest = pesec_string_get_data(&string);
-    memcpy(dest, string_view.data, string_view.size);
-    dest[string_view.size] = '\0';
+    memcpy(dest, cstr, size);
+    dest[size] = '\0';
+
+    return string;
+}
+
+pesec_string_t pesec_string_concat(const pesec_string_t* restrict left, const pesec_string_t* restrict right)
+{
+    const size_t size = left->size + right->size;
+    auto string = (pesec_string_t){
+        .data = {},
+        .capacity = PESEC_STRING_CAPACITY,
+        .size = size
+    };
+
+    if (size >= PESEC_STRING_CAPACITY)
+    {
+        string.capacity = size + 1;
+        string.data.allocated = malloc(string.capacity * sizeof(char));
+
+        if (string.data.allocated == nullptr)
+        {
+            string.capacity = PESEC_STRING_CAPACITY;
+            string.size = size;
+            return string;
+        }
+    }
+
+    char* dest = pesec_string_get_data(&string);
+
+    memcpy(dest, pesec_string_get_const_data(left), left->size);
+    memcpy(dest + left->size, pesec_string_get_const_data(right), right->size);
+
+    dest[size] = '\0';
 
     return string;
 }
@@ -64,5 +96,5 @@ void pesec_string_destroy(pesec_string_t* restrict string)
 
 size_t pesec_string_to_cstr(const pesec_string_t* restrict string, char* restrict buffer, const size_t size)
 {
-    return snprintf(buffer, size, "<string:'%s'>", pesec_string_get_const_data((pesec_string_t*)string));
+    return snprintf(buffer, size, "<string:'%s'>", pesec_string_get_const_data(string));
 }

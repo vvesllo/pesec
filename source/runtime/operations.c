@@ -6,87 +6,74 @@
     return value.kind == PESEC_VALUE_KIND_NONE;
 }
 
-static bool pesec_value_get_numeric(const pesec_value_t value, double* restrict out)
+bool pesec_value_add(pesec_value_t* restrict left, pesec_value_t* restrict right, pesec_value_t* restrict out)
 {
     if (out == nullptr)
-        return false; // if I become stupider
+        return false;
 
-    if (value.kind == PESEC_VALUE_KIND_NUMBER)
+    if (left->kind == PESEC_VALUE_KIND_NUMBER && right->kind == PESEC_VALUE_KIND_NUMBER)
     {
-        *out = value.data.number;
+        out->kind = PESEC_VALUE_KIND_NUMBER;
+        out->data.number = left->data.number + right->data.number;
         return true;
     }
+
+    if (left->kind == PESEC_VALUE_KIND_STRING && right->kind == PESEC_VALUE_KIND_STRING)
+    {
+        out->kind = PESEC_VALUE_KIND_STRING;
+        out->data.string = pesec_string_concat(&left->data.string, &right->data.string);
+
+        return true;
+    }
+
+    // unsupported types
     return false;
 }
 
-bool pesec_value_add(const pesec_value_t left, const pesec_value_t right, pesec_value_t* restrict out)
+bool pesec_value_sub(pesec_value_t* restrict left, pesec_value_t* restrict right, pesec_value_t* restrict out)
 {
     if (out == nullptr)
         return false;
 
-    double left_num;
-    double right_num;
+    if (left->kind == PESEC_VALUE_KIND_NUMBER && right->kind == PESEC_VALUE_KIND_NUMBER)
+    {
+        out->kind = PESEC_VALUE_KIND_NUMBER;
+        out->data.number = left->data.number - right->data.number;
+        return true;
+    }
 
-    if (!pesec_value_get_numeric(left, &left_num) || !pesec_value_get_numeric(right, &right_num))
-        return false;
-
-    out->kind = PESEC_VALUE_KIND_NUMBER;
-    out->data.number = left_num + right_num;
-
-    return true;
+    return false;
 }
 
-bool pesec_value_sub(const pesec_value_t left, const pesec_value_t right, pesec_value_t* restrict out)
+bool pesec_value_mul(pesec_value_t* restrict left, pesec_value_t* restrict right, pesec_value_t* restrict out)
 {
     if (out == nullptr)
         return false;
 
-    double left_num;
-    double right_num;
+    if (left->kind == PESEC_VALUE_KIND_NUMBER && right->kind == PESEC_VALUE_KIND_NUMBER)
+    {
+        out->kind = PESEC_VALUE_KIND_NUMBER;
+        out->data.number = left->data.number * right->data.number;
+        return true;
+    }
 
-    if (!pesec_value_get_numeric(left, &left_num) || !pesec_value_get_numeric(right, &right_num))
-        return false;
-
-    out->kind = PESEC_VALUE_KIND_NUMBER;
-    out->data.number = left_num - right_num;
-
-    return true;
+    return false;
 }
 
-bool pesec_value_mul(const pesec_value_t left, const pesec_value_t right, pesec_value_t* restrict out)
+bool pesec_value_div(pesec_value_t* restrict left, pesec_value_t* restrict right, pesec_value_t* restrict out)
 {
     if (out == nullptr)
         return false;
 
-    double left_num;
-    double right_num;
+    if (left->kind == PESEC_VALUE_KIND_NUMBER && right->kind == PESEC_VALUE_KIND_NUMBER)
+    {
+        if (right->data.number == 0)
+            return false;
 
-    if (!pesec_value_get_numeric(left, &left_num) || !pesec_value_get_numeric(right, &right_num))
-        return false;
+        out->kind = PESEC_VALUE_KIND_NUMBER;
+        out->data.number = left->data.number / right->data.number;
+        return true;
+    }
 
-
-    out->kind = PESEC_VALUE_KIND_NUMBER;
-    out->data.number = left_num * right_num;
-
-    return true;
-}
-
-bool pesec_value_div(const pesec_value_t left, const pesec_value_t right, pesec_value_t* restrict out)
-{
-    if (out == nullptr)
-        return false;
-
-    double left_num;
-    double right_num;
-
-    if (!pesec_value_get_numeric(left, &left_num) || !pesec_value_get_numeric(right, &right_num))
-        return false;
-
-    if (right_num == 0.0)
-        return false;
-
-    out->kind = PESEC_VALUE_KIND_NUMBER;
-    out->data.number = left_num / right_num;
-
-    return true;
+    return false;
 }
