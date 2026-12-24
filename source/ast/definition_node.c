@@ -5,7 +5,7 @@ pesec_node_id_t pesec_definition_node_new(
     pesec_ast_t* restrict ast,
     const pesec_string_view_t name,
     const pesec_node_id_t value_node_id,
-    const bool immutable
+    const bool constant
 )
 {
     if (ast->size >= PESEC_AST_CAPACITY)
@@ -17,7 +17,7 @@ pesec_node_id_t pesec_definition_node_new(
     ast->nodes[node_id].data.definition = (pesec_definition_node_t){
         .name = name,
         .value_node_id = value_node_id,
-        .immutable = immutable,
+        .constant = constant,
     };
     ast->size += 1;
 
@@ -34,12 +34,14 @@ pesec_ast_result_t pesec_definition_node_evaluate(
     const pesec_ast_result_t result = pesec_ast_evaluate(ast, node->data.definition.value_node_id, environment, out);
 
     if (result != PESEC_AST_RESULT_SUCCESS) return result;
-
-    if (!pesec_environment_push_variable(environment, pesec_variable_new(
-        node->data.definition.name,
-        *out,
-        node->data.definition.immutable
-    )))
+    
+    if (!pesec_environment_push_variable(
+        environment, pesec_variable_new(
+            node->data.definition.name,
+            *out,
+            node->data.definition.constant
+        )
+    ))
         return PESEC_AST_RESULT_DEFINITION_FAILURE;
 
     return PESEC_AST_RESULT_SUCCESS;

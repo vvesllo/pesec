@@ -7,8 +7,9 @@
 typedef enum pesec_parser_result: char
 {
     PESEC_PARSER_RESULT_SUCCESS = 0,
-    PESEC_PARSER_RESULT_AST_ERROR,
     PESEC_PARSER_RESULT_UNEXPECTED_TOKEN,
+    PESEC_PARSER_RESULT_AST_ERROR,
+    PESEC_PARSER_RESULT_AST_INVALID_NODE_ID,
 } pesec_parser_result_t;
 
 typedef struct pesec_parser

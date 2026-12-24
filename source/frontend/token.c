@@ -19,17 +19,27 @@ size_t pesec_token_to_cstr(const pesec_token_t* restrict token, char* restrict b
 {
     switch (token->kind)
     {
-        case PESEC_TOKEN_KIND_UNKNOWN: return snprintf(buffer, size, "[unknown]");
+        case PESEC_TOKEN_KIND_EOF: return snprintf(buffer, size, "[unknown]");
         case PESEC_TOKEN_KIND_NUMBER: return snprintf(buffer, size, "[number=%g]", token->data.number);
         case PESEC_TOKEN_KIND_STRING:
-            return snprintf(buffer, size, "[string=%" PESEC_SV_FMT "]", PESEC_SV_ARG(token->data.string_view));
+            return snprintf(buffer, size, "[string='%" PESEC_SV_FMT "']", PESEC_SV_ARG(token->data.string_view));
         case PESEC_TOKEN_KIND_IDENTIFIER:
             return snprintf(buffer, size, "[identifier=%" PESEC_SV_FMT "]", PESEC_SV_ARG(token->data.string_view));
+
+        case PESEC_TOKEN_KIND_KEYWORD_LET: return snprintf(buffer, size, "[keyword=let]");
+        case PESEC_TOKEN_KIND_KEYWORD_IF: return snprintf(buffer, size, "[keyword=if]");
+        case PESEC_TOKEN_KIND_KEYWORD_ELSE: return snprintf(buffer, size, "[keyword=else]");
+        case PESEC_TOKEN_KIND_KEYWORD_WHILE: return snprintf(buffer, size, "[keyword=while]");
 
         case PESEC_TOKEN_KIND_PLUS: return snprintf(buffer, size, "[plus]");
         case PESEC_TOKEN_KIND_MINUS: return snprintf(buffer, size, "[minus]");
         case PESEC_TOKEN_KIND_ASTERISK: return snprintf(buffer, size, "[asterisk]");
         case PESEC_TOKEN_KIND_SLASH: return snprintf(buffer, size, "[slash]");
+
+        case PESEC_TOKEN_KIND_EQUAL: return snprintf(buffer, size, "[equal]");
+
+        case PESEC_TOKEN_KIND_COLON: return snprintf(buffer, size, "[colon]");
+        case PESEC_TOKEN_KIND_SEMICOLON: return snprintf(buffer, size, "[semi-colon]");
 
         case PESEC_TOKEN_KIND_PAREN_LEFT: return snprintf(buffer, size, "[paren-left]");
         case PESEC_TOKEN_KIND_PAREN_RIGHT: return snprintf(buffer, size, "[paren-right]");

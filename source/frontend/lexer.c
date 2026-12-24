@@ -45,16 +45,20 @@ static pesec_lexer_result_t pesec_lexer_next_operator(pesec_lexer_t* restrict le
 
 pesec_lexer_result_t pesec_lexer_next(pesec_lexer_t* restrict lexer, pesec_token_t* restrict token)
 {
-    unsigned char current = pesec_lexer_peek(lexer);
-
-    while (isspace(current) && pesec_lexer_can_advance(lexer))
+    while (pesec_lexer_can_advance(lexer))
     {
+        if (!isspace(pesec_lexer_peek(lexer)))
+            break;
         pesec_lexer_advance(lexer);
-        current = pesec_lexer_peek(lexer);
     }
 
     if (!pesec_lexer_can_advance(lexer))
+    {
+        *token = pesec_token_blank(PESEC_TOKEN_KIND_EOF);
         return PESEC_LEXER_RESULT_EOF_REACHED;
+    }
+
+    const unsigned char current = pesec_lexer_peek(lexer);
 
     if (isalpha(current)) return pesec_lexer_next_identifier(lexer, token);
     if (isdigit(current)) return pesec_lexer_next_number(lexer, token);
@@ -78,8 +82,16 @@ static pesec_lexer_result_t pesec_lexer_next_identifier(pesec_lexer_t* restrict 
     }
 
     const pesec_string_view_t string_view = pesec_string_view_new(begin, size);
+
+    pesec_token_kind_t kind = PESEC_TOKEN_KIND_IDENTIFIER;
+
+    if (pesec_string_view_equals_cstr(string_view, "let")) kind = PESEC_TOKEN_KIND_KEYWORD_LET;
+    else if (pesec_string_view_equals_cstr(string_view, "if")) kind = PESEC_TOKEN_KIND_KEYWORD_IF;
+    else if (pesec_string_view_equals_cstr(string_view, "else")) kind = PESEC_TOKEN_KIND_KEYWORD_ELSE;
+    else if (pesec_string_view_equals_cstr(string_view, "while")) kind = PESEC_TOKEN_KIND_KEYWORD_WHILE;
+
     *token = (pesec_token_t){
-        .kind = PESEC_TOKEN_KIND_IDENTIFIER,
+        .kind = kind,
         .data.string_view = string_view
     };
 
@@ -93,7 +105,7 @@ static pesec_lexer_result_t pesec_lexer_next_number(pesec_lexer_t* restrict lexe
 
     while (isdigit(current) && pesec_lexer_can_advance(lexer))
     {
-        number += number * 10 + current - '0';
+        number = number * 10 + current - '0';
         pesec_lexer_advance(lexer);
         current = pesec_lexer_peek(lexer);
     }
@@ -157,11 +169,12 @@ static pesec_lexer_result_t pesec_lexer_next_operator(pesec_lexer_t* restrict le
         case '-': return pesec_lexer_next_with(lexer, token, PESEC_TOKEN_KIND_MINUS);
         case '*': return pesec_lexer_next_with(lexer, token, PESEC_TOKEN_KIND_ASTERISK);
         case '/': return pesec_lexer_next_with(lexer, token, PESEC_TOKEN_KIND_SLASH);
+        case '=': return pesec_lexer_next_with(lexer, token, PESEC_TOKEN_KIND_EQUAL);
+        case ':': return pesec_lexer_next_with(lexer, token, PESEC_TOKEN_KIND_COLON);
+        case ';': return pesec_lexer_next_with(lexer, token, PESEC_TOKEN_KIND_SEMICOLON);
         case '(': return pesec_lexer_next_with(lexer, token, PESEC_TOKEN_KIND_PAREN_LEFT);
         case ')': return pesec_lexer_next_with(lexer, token, PESEC_TOKEN_KIND_PAREN_RIGHT);
         default:
-            *token = pesec_token_blank(PESEC_TOKEN_KIND_UNKNOWN);
-            pesec_lexer_advance(lexer);
             return PESEC_LEXER_RESULT_UNKNOWN_CHARACTER;
     }
 }

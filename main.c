@@ -61,6 +61,8 @@ int main()
     pesec_environment_t global_environment = pesec_environment_new();
     pesec_value_t value = pesec_value_new_none();
 
+    pesec_environment_push_scope(&global_environment);
+
     pesec_node_id_t root = PESEC_NODE_ID_INVALID;
     const pesec_parser_result_t parser_result = pesec_parser_parse(&parser, &ast, &root);
 

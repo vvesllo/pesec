@@ -8,9 +8,9 @@ typedef struct pesec_variable
 {
     pesec_string_view_t name;
     pesec_value_t value;
-    bool immutable;
+    bool constant;
 } pesec_variable_t;
 
-pesec_variable_t pesec_variable_new(pesec_string_view_t name, pesec_value_t value, bool immutable);
+pesec_variable_t pesec_variable_new(pesec_string_view_t name, pesec_value_t value, bool constant);
 
 #endif // PESEC_VARIABLE_H
