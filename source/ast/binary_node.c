@@ -2,6 +2,18 @@
 #include "include/ast/ast.h"
 #include "include/runtime/operations.h"
 
+pesec_binary_operation_t pesec_binary_operation_from_token_kind(const pesec_token_kind_t token_kind)
+{
+    switch (token_kind)
+    {
+        case PESEC_TOKEN_KIND_PLUS: return PESEC_BINARY_OPERATION_ADD;
+        case PESEC_TOKEN_KIND_MINUS: return PESEC_BINARY_OPERATION_SUB;
+        case PESEC_TOKEN_KIND_ASTERISK: return PESEC_BINARY_OPERATION_MUL;
+        case PESEC_TOKEN_KIND_SLASH: return PESEC_BINARY_OPERATION_DIV;
+        default: return PESEC_BINARY_OPERATION_INVALID;
+    }
+}
+
 pesec_node_id_t pesec_binary_node_new(
     pesec_ast_t* restrict ast,
     const pesec_binary_operation_t operation,
@@ -63,6 +75,7 @@ pesec_ast_result_t pesec_binary_node_evaluate(
                          ? PESEC_AST_RESULT_SUCCESS
                          : PESEC_AST_RESULT_OPERATION_FAILURE;
             break;
+        case PESEC_BINARY_OPERATION_INVALID:
         default:
             *out = pesec_value_new_none();
             result = PESEC_AST_RESULT_INVALID_OPERATION;

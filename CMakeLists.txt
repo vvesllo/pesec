@@ -10,6 +10,10 @@ add_compile_options(-Wall -Wextra -Werror -pedantic-errors)
 add_executable(pesec
         main.c
 
+        source/frontend/token.c
+        source/frontend/lexer.c
+        source/frontend/parser.c
+
         source/ast/ast.c
         source/ast/types.c
         source/ast/literal_node.c
@@ -23,10 +27,10 @@ add_executable(pesec
         source/ast/block_node.c
 
         source/common/string_view.c
+        source/common/string.c
         source/common/log.c
 
         source/runtime/value.c
-        source/runtime/string.c
         source/runtime/variable.c
         source/runtime/operations.c
         source/runtime/environment.c

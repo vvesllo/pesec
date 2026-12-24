@@ -1,7 +1,7 @@
 #ifndef PESEC_VALUE_H
 #define PESEC_VALUE_H
 
-#include "string.h"
+#include "include/common/string.h"
 
 typedef enum pesec_value_kind : char
 {

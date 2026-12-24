@@ -27,4 +27,8 @@ void pesec_string_destroy(pesec_string_t* restrict string);
 
 size_t pesec_string_to_cstr(const pesec_string_t* restrict string, char* restrict buffer, size_t size);
 
+char pesec_string_at(const pesec_string_t* restrict string, size_t index);
+
+pesec_string_view_t pesec_string_get_string_view(const pesec_string_t* restrict string, size_t begin, size_t length);
+
 #endif // PESEC_STRING_H

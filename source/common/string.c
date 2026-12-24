@@ -1,4 +1,4 @@
-#include "include/runtime/string.h"
+#include "include/common/string.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -131,4 +131,23 @@ void pesec_string_destroy(pesec_string_t* restrict string)
 size_t pesec_string_to_cstr(const pesec_string_t* restrict string, char* restrict buffer, const size_t size)
 {
     return snprintf(buffer, size, "<string:'%s'>", pesec_string_get_const_data(string));
+}
+
+char pesec_string_at(const pesec_string_t* restrict string, const size_t index)
+{
+    if (index < string->size)
+        return pesec_string_get_const_data(string)[index];
+    return '\0';
+}
+
+pesec_string_view_t pesec_string_get_string_view(
+    const pesec_string_t* restrict string,
+    const size_t begin,
+    const size_t length
+)
+{
+    return pesec_string_view_new(
+        pesec_string_get_const_data(string) + begin,
+        length
+    );
 }
