@@ -53,7 +53,10 @@ bool pesec_value_mul(const pesec_value_t* restrict left, const pesec_value_t* re
     }
     if (left->kind == PESEC_VALUE_KIND_STRING && right->kind == PESEC_VALUE_KIND_NUMBER)
     {
-        *out = pesec_value_new_string(pesec_string_repeat(&left->data.string, right->data.number));
+        if (right->data.number < 0)
+            return false;
+
+        *out = pesec_value_new_string(pesec_string_repeat(&left->data.string, (size_t)right->data.number));
         return true;
     }
 

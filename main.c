@@ -31,7 +31,7 @@ int main()
             ),
             pesec_literal_node_new(
                 &ast,
-                pesec_value_new_number(5)
+                pesec_value_new_number(9)
             )
         )
     );
