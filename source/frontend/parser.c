@@ -163,6 +163,21 @@ static pesec_parser_result_t pesec_parser_parse_primary(
             *node_id = pesec_literal_node_new(ast, pesec_value_new_string(pesec_string_new(value.data, value.size)));
             return PESEC_PARSER_RESULT_SUCCESS;
         }
+        case PESEC_TOKEN_KIND_KEYWORD_NONE: {
+            pesec_parser_advance(parser);
+            *node_id = pesec_literal_node_new(ast, pesec_value_new_none());
+            return PESEC_PARSER_RESULT_SUCCESS;
+        }
+        case PESEC_TOKEN_KIND_KEYWORD_TRUE: {
+            pesec_parser_advance(parser);
+            *node_id = pesec_literal_node_new(ast, pesec_value_new_bool(true));
+            return PESEC_PARSER_RESULT_SUCCESS;
+        }
+        case PESEC_TOKEN_KIND_KEYWORD_FALSE: {
+            pesec_parser_advance(parser);
+            *node_id = pesec_literal_node_new(ast, pesec_value_new_bool(false));
+            return PESEC_PARSER_RESULT_SUCCESS;
+        }
         case PESEC_TOKEN_KIND_IDENTIFIER: {
             const pesec_string_view_t name = parser->current.data.string_view;
             pesec_parser_advance(parser);

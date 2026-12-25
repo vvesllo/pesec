@@ -86,10 +86,14 @@ static pesec_lexer_result_t pesec_lexer_next_identifier(pesec_lexer_t* restrict 
 
     pesec_token_kind_t kind = PESEC_TOKEN_KIND_IDENTIFIER;
 
-    if (pesec_string_view_equals_cstr(string_view, "let")) kind = PESEC_TOKEN_KIND_KEYWORD_LET;
+    if (pesec_string_view_equals_cstr(string_view, "none")) kind = PESEC_TOKEN_KIND_KEYWORD_NONE;
+    else if (pesec_string_view_equals_cstr(string_view, "true")) kind = PESEC_TOKEN_KIND_KEYWORD_TRUE;
+    else if (pesec_string_view_equals_cstr(string_view, "false")) kind = PESEC_TOKEN_KIND_KEYWORD_FALSE;
+    else if (pesec_string_view_equals_cstr(string_view, "let")) kind = PESEC_TOKEN_KIND_KEYWORD_LET;
     else if (pesec_string_view_equals_cstr(string_view, "if")) kind = PESEC_TOKEN_KIND_KEYWORD_IF;
     else if (pesec_string_view_equals_cstr(string_view, "else")) kind = PESEC_TOKEN_KIND_KEYWORD_ELSE;
     else if (pesec_string_view_equals_cstr(string_view, "while")) kind = PESEC_TOKEN_KIND_KEYWORD_WHILE;
+    else if (pesec_string_view_equals_cstr(string_view, "fn")) kind = PESEC_TOKEN_KIND_KEYWORD_FN;
     else if (pesec_string_view_equals_cstr(string_view, "debug_log")) kind = PESEC_TOKEN_KIND_KEYWORD_DEBUG_LOG;
 
     *token = (pesec_token_t){

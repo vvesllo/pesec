@@ -26,10 +26,15 @@ size_t pesec_token_to_cstr(const pesec_token_t* restrict token, char* restrict b
         case PESEC_TOKEN_KIND_IDENTIFIER:
             return snprintf(buffer, size, "[identifier=%" PESEC_SV_FMT "]", PESEC_SV_ARG(token->data.string_view));
 
+        case PESEC_TOKEN_KIND_KEYWORD_NONE: return snprintf(buffer, size, "[keyword=none]");
+        case PESEC_TOKEN_KIND_KEYWORD_TRUE: return snprintf(buffer, size, "[keyword=true]");
+        case PESEC_TOKEN_KIND_KEYWORD_FALSE: return snprintf(buffer, size, "[keyword=false]");
+
         case PESEC_TOKEN_KIND_KEYWORD_LET: return snprintf(buffer, size, "[keyword=let]");
         case PESEC_TOKEN_KIND_KEYWORD_IF: return snprintf(buffer, size, "[keyword=if]");
         case PESEC_TOKEN_KIND_KEYWORD_ELSE: return snprintf(buffer, size, "[keyword=else]");
         case PESEC_TOKEN_KIND_KEYWORD_WHILE: return snprintf(buffer, size, "[keyword=while]");
+        case PESEC_TOKEN_KIND_KEYWORD_FN: return snprintf(buffer, size, "[keyword=fn]");
         case PESEC_TOKEN_KIND_KEYWORD_DEBUG_LOG: return snprintf(buffer, size, "[keyword=debug_log]");
 
         case PESEC_TOKEN_KIND_PLUS: return snprintf(buffer, size, "[plus]");
@@ -44,10 +49,8 @@ size_t pesec_token_to_cstr(const pesec_token_t* restrict token, char* restrict b
 
         case PESEC_TOKEN_KIND_PAREN_LEFT: return snprintf(buffer, size, "[paren-left]");
         case PESEC_TOKEN_KIND_PAREN_RIGHT: return snprintf(buffer, size, "[paren-right]");
-
         case PESEC_TOKEN_KIND_BRACE_LEFT: return snprintf(buffer, size, "[brace-left]");
         case PESEC_TOKEN_KIND_BRACE_RIGHT: return snprintf(buffer, size, "[brace-right]");
-
         case PESEC_TOKEN_KIND_BRACKET_LEFT: return snprintf(buffer, size, "[bracket-left]");
         case PESEC_TOKEN_KIND_BRACKET_RIGHT: return snprintf(buffer, size, "[bracket-right]");
     }

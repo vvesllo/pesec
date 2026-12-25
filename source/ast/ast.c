@@ -45,18 +45,17 @@ pesec_node_id_t pesec_ast_push_node(
         if (pesec_ast_is_allocated(ast))
         {
             const auto new_nodes = (pesec_node_t*)realloc(ast->nodes.allocated, new_capacity * sizeof(pesec_node_t));
-            if (!new_nodes)
-                return PESEC_NODE_ID_INVALID;
+            if (!new_nodes) return PESEC_NODE_ID_INVALID;
 
             ast->nodes.allocated = new_nodes;
         }
         else
         {
-            ast->nodes.allocated = (pesec_node_t*)malloc(new_capacity * sizeof(pesec_node_t));
-            if (!ast->nodes.allocated)
-                return PESEC_NODE_ID_INVALID;
+            const auto new_nodes = (pesec_node_t*)malloc(new_capacity * sizeof(pesec_node_t));
+            if (!new_nodes) return PESEC_NODE_ID_INVALID;
 
-            memcpy(ast->nodes.allocated, ast->nodes.buffer, ast->size * sizeof(pesec_node_t));
+            memcpy(new_nodes, ast->nodes.buffer, ast->size * sizeof(pesec_node_t));
+            ast->nodes.allocated = new_nodes;
         }
 
         ast->capacity = new_capacity;
@@ -107,7 +106,8 @@ pesec_ast_result_t pesec_ast_evaluate(
     pesec_value_t* restrict out
 )
 {
-    if (node_id == PESEC_NODE_ID_INVALID) return PESEC_AST_RESULT_INVALID_NODE_ID;
+    if (node_id == PESEC_NODE_ID_INVALID || node_id >= ast->size)
+        return PESEC_AST_RESULT_INVALID_NODE_ID;
 
     const pesec_node_t* nodes = pesec_ast_get_const_nodes(ast);
     const pesec_node_t* node = &nodes[node_id];
