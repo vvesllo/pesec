@@ -6,16 +6,6 @@
 #include "include/frontend/lexer.h"
 #include "include/frontend/parser.h"
 
-[[maybe_unused]] static void print_value(const pesec_value_t* restrict value)
-{
-    constexpr size_t PESEC_VALUE_BUFFER_MAX_CAPACITY = 128;
-    char buffer[PESEC_VALUE_BUFFER_MAX_CAPACITY];
-
-    pesec_value_to_cstr(value, buffer, PESEC_VALUE_BUFFER_MAX_CAPACITY);
-
-    pesec_log("%s", buffer);
-}
-
 [[maybe_unused]] static void print_token(const pesec_token_t* restrict token)
 {
     constexpr size_t PESEC_TOKEN_BUFFER_MAX_CAPACITY = 128;
@@ -91,8 +81,6 @@ int main()
         pesec_log("ast evaluating error: %d (%s)", ast_result, pesec_ast_result_as_cstr(ast_result));
         return EXIT_FAILURE;
     }
-
-    print_value(&value);
 
     pesec_environment_destroy(&global_environment);
     pesec_value_decrease_ref(&value);

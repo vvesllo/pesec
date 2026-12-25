@@ -10,6 +10,7 @@
 #include "definition_node.h"
 #include "block_node.h"
 #include "while_node.h"
+#include "debug_log_node.h"
 #include "include/runtime/environment.h"
 
 typedef enum pesec_node_kind: char
@@ -22,6 +23,7 @@ typedef enum pesec_node_kind: char
     PESEC_NODE_KIND_BLOCK,
     PESEC_NODE_KIND_CONDITIONAL,
     PESEC_NODE_KIND_WHILE,
+    PESEC_NODE_KIND_DEBUG_LOG,
 } pesec_node_kind_t;
 
 typedef union pesec_node_data
@@ -34,6 +36,7 @@ typedef union pesec_node_data
     pesec_block_node_t block;
     pesec_conditional_node_t conditional;
     pesec_while_node_t while_;
+    pesec_debug_log_node_t debug_log;
 } pesec_node_data_t;
 
 typedef struct pesec_node

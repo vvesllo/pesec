@@ -7,6 +7,7 @@
 #include "include/ast/binary_node.h"
 #include "include/ast/block_node.h"
 #include "include/ast/conditional_node.h"
+#include "include/ast/debug_log_node.h"
 #include "include/ast/definition_node.h"
 #include "include/ast/literal_node.h"
 #include "include/ast/variable_node.h"
@@ -297,6 +298,18 @@ static pesec_parser_result_t pesec_parser_parse_primary(
             if (result != PESEC_PARSER_RESULT_SUCCESS) return result;
 
             *node_id = pesec_while_node_new(ast, condition_node_id, loop_body_node_id);
+            return PESEC_PARSER_RESULT_SUCCESS;
+        }
+        case PESEC_TOKEN_KIND_KEYWORD_DEBUG_LOG: {
+            pesec_parser_advance(parser);
+            pesec_node_id_t value_node_id = PESEC_NODE_ID_INVALID;
+
+            const pesec_parser_result_t result = pesec_parser_parse_expression(
+                parser, ast, &value_node_id, PESEC_BINDING_POWER_NONE
+            );
+            if (result != PESEC_PARSER_RESULT_SUCCESS) return result;
+
+            *node_id = pesec_debug_log_node_new(ast, value_node_id);
             return PESEC_PARSER_RESULT_SUCCESS;
         }
         default:

@@ -24,6 +24,7 @@ add_executable(pesec
         source/ast/definition_node.c
         source/ast/while_node.c
         source/ast/block_node.c
+        source/ast/debug_log_node.c
 
         source/common/string_view.c
         source/common/string.c

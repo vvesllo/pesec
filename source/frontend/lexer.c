@@ -90,6 +90,7 @@ static pesec_lexer_result_t pesec_lexer_next_identifier(pesec_lexer_t* restrict 
     else if (pesec_string_view_equals_cstr(string_view, "if")) kind = PESEC_TOKEN_KIND_KEYWORD_IF;
     else if (pesec_string_view_equals_cstr(string_view, "else")) kind = PESEC_TOKEN_KIND_KEYWORD_ELSE;
     else if (pesec_string_view_equals_cstr(string_view, "while")) kind = PESEC_TOKEN_KIND_KEYWORD_WHILE;
+    else if (pesec_string_view_equals_cstr(string_view, "debug_log")) kind = PESEC_TOKEN_KIND_KEYWORD_DEBUG_LOG;
 
     *token = (pesec_token_t){
         .kind = kind,

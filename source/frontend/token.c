@@ -30,6 +30,7 @@ size_t pesec_token_to_cstr(const pesec_token_t* restrict token, char* restrict b
         case PESEC_TOKEN_KIND_KEYWORD_IF: return snprintf(buffer, size, "[keyword=if]");
         case PESEC_TOKEN_KIND_KEYWORD_ELSE: return snprintf(buffer, size, "[keyword=else]");
         case PESEC_TOKEN_KIND_KEYWORD_WHILE: return snprintf(buffer, size, "[keyword=while]");
+        case PESEC_TOKEN_KIND_KEYWORD_DEBUG_LOG: return snprintf(buffer, size, "[keyword=debug_log]");
 
         case PESEC_TOKEN_KIND_PLUS: return snprintf(buffer, size, "[plus]");
         case PESEC_TOKEN_KIND_MINUS: return snprintf(buffer, size, "[minus]");

@@ -1,8 +1,5 @@
 let x = 10;
-let s = 0;
 while x {
-    s = s + x;
     x = x - 1;
+    debug_log x;
 };
-
-s;
