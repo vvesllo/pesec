@@ -6,9 +6,11 @@
 #include "include/ast/assignment_node.h"
 #include "include/ast/binary_node.h"
 #include "include/ast/block_node.h"
+#include "include/ast/conditional_node.h"
 #include "include/ast/definition_node.h"
 #include "include/ast/literal_node.h"
 #include "include/ast/variable_node.h"
+#include "include/ast/while_node.h"
 #include "include/common/log.h"
 
 typedef enum pesec_binding_power
@@ -183,6 +185,32 @@ static pesec_parser_result_t pesec_parser_parse_primary(
             *node_id = pesec_variable_node_new(ast, name);
             return PESEC_PARSER_RESULT_SUCCESS;
         }
+        case PESEC_TOKEN_KIND_PAREN_LEFT: {
+            pesec_parser_advance(parser);
+            const pesec_parser_result_t result = pesec_parser_parse_expression(
+                parser, ast, node_id, PESEC_BINDING_POWER_NONE
+            );
+
+            if (result != PESEC_PARSER_RESULT_SUCCESS) return result;
+
+            if (!pesec_parser_match(parser, PESEC_TOKEN_KIND_PAREN_RIGHT)) return PESEC_PARSER_RESULT_UNEXPECTED_TOKEN;
+
+            pesec_parser_advance(parser);
+            return PESEC_PARSER_RESULT_SUCCESS;
+        }
+        case PESEC_TOKEN_KIND_BRACE_LEFT: {
+            pesec_parser_advance(parser);
+            const pesec_parser_result_t result = pesec_parser_parse_block(
+                parser, ast, node_id, PESEC_TOKEN_KIND_BRACE_RIGHT
+            );
+
+            if (result != PESEC_PARSER_RESULT_SUCCESS) return result;
+
+            if (!pesec_parser_match(parser, PESEC_TOKEN_KIND_BRACE_RIGHT)) return PESEC_PARSER_RESULT_UNEXPECTED_TOKEN;
+
+            pesec_parser_advance(parser);
+            return PESEC_PARSER_RESULT_SUCCESS;
+        }
         case PESEC_TOKEN_KIND_KEYWORD_LET: {
             pesec_parser_advance(parser);
 
@@ -231,19 +259,44 @@ static pesec_parser_result_t pesec_parser_parse_primary(
             );
             return PESEC_PARSER_RESULT_SUCCESS;
         }
-        case PESEC_TOKEN_KIND_PAREN_LEFT: {
+        case PESEC_TOKEN_KIND_KEYWORD_IF: {
             pesec_parser_advance(parser);
-            pesec_parser_parse_expression(parser, ast, node_id, PESEC_BINDING_POWER_NONE);
+            pesec_node_id_t condition_node_id;
+            pesec_node_id_t then_body_node_id;
+            pesec_node_id_t else_body_node_id = PESEC_NODE_ID_INVALID;
 
-            if (*node_id == PESEC_NODE_ID_INVALID)
+            pesec_parser_result_t result = PESEC_PARSER_RESULT_SUCCESS;
+
+            result = pesec_parser_parse_expression(parser, ast, &condition_node_id, PESEC_BINDING_POWER_NONE);
+            if (result != PESEC_PARSER_RESULT_SUCCESS) return result;
+
+            result = pesec_parser_parse_expression(parser, ast, &then_body_node_id, PESEC_BINDING_POWER_NONE);
+            if (result != PESEC_PARSER_RESULT_SUCCESS) return result;
+
+            if (pesec_parser_match(parser, PESEC_TOKEN_KIND_KEYWORD_ELSE))
             {
-                pesec_log("unclosed paren");
-                return PESEC_PARSER_RESULT_AST_ERROR;
+                pesec_parser_advance(parser);
+                result = pesec_parser_parse_expression(parser, ast, &else_body_node_id, PESEC_BINDING_POWER_NONE);
+                if (result != PESEC_PARSER_RESULT_SUCCESS) return result;
             }
 
-            if (!pesec_parser_match(parser, PESEC_TOKEN_KIND_PAREN_RIGHT)) return PESEC_PARSER_RESULT_UNEXPECTED_TOKEN;
-
+            *node_id = pesec_conditional_node_new(ast, condition_node_id, then_body_node_id, else_body_node_id);
+            return PESEC_PARSER_RESULT_SUCCESS;
+        }
+        case PESEC_TOKEN_KIND_KEYWORD_WHILE: {
             pesec_parser_advance(parser);
+            pesec_node_id_t condition_node_id;
+            pesec_node_id_t loop_body_node_id;
+
+            pesec_parser_result_t result = PESEC_PARSER_RESULT_SUCCESS;
+
+            result = pesec_parser_parse_expression(parser, ast, &condition_node_id, PESEC_BINDING_POWER_NONE);
+            if (result != PESEC_PARSER_RESULT_SUCCESS) return result;
+
+            result = pesec_parser_parse_expression(parser, ast, &loop_body_node_id, PESEC_BINDING_POWER_NONE);
+            if (result != PESEC_PARSER_RESULT_SUCCESS) return result;
+
+            *node_id = pesec_while_node_new(ast, condition_node_id, loop_body_node_id);
             return PESEC_PARSER_RESULT_SUCCESS;
         }
         default:

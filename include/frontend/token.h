@@ -27,6 +27,12 @@ typedef enum pesec_token_kind
 
     PESEC_TOKEN_KIND_PAREN_LEFT,
     PESEC_TOKEN_KIND_PAREN_RIGHT,
+
+    PESEC_TOKEN_KIND_BRACE_LEFT,
+    PESEC_TOKEN_KIND_BRACE_RIGHT,
+
+    PESEC_TOKEN_KIND_BRACKET_LEFT,
+    PESEC_TOKEN_KIND_BRACKET_RIGHT,
 } pesec_token_kind_t;
 
 typedef union pesec_token_data

@@ -28,6 +28,7 @@ static void pesec_lexer_advance(pesec_lexer_t* restrict lexer)
 
 static char pesec_lexer_peek(const pesec_lexer_t* restrict lexer)
 {
+    if (lexer->i >= lexer->size) return '\0';
     return lexer->source[lexer->i];
 }
 
@@ -60,9 +61,9 @@ pesec_lexer_result_t pesec_lexer_next(pesec_lexer_t* restrict lexer, pesec_token
 
     const unsigned char current = pesec_lexer_peek(lexer);
 
-    if (isalpha(current)) return pesec_lexer_next_identifier(lexer, token);
+    if (isalpha(current) || current == '_') return pesec_lexer_next_identifier(lexer, token);
     if (isdigit(current)) return pesec_lexer_next_number(lexer, token);
-    if (current == '"') return pesec_lexer_next_string(lexer, token, current);
+    if (current == '"' || current == '`') return pesec_lexer_next_string(lexer, token, current);
 
     return pesec_lexer_next_operator(lexer, token);
 }
@@ -74,7 +75,7 @@ static pesec_lexer_result_t pesec_lexer_next_identifier(pesec_lexer_t* restrict 
 
     unsigned char current = pesec_lexer_peek(lexer);
 
-    while (isalnum(current) && pesec_lexer_can_advance(lexer))
+    while ((isalnum(current) || current == '_') && pesec_lexer_can_advance(lexer))
     {
         size += 1;
         pesec_lexer_advance(lexer);
@@ -174,6 +175,10 @@ static pesec_lexer_result_t pesec_lexer_next_operator(pesec_lexer_t* restrict le
         case ';': return pesec_lexer_next_with(lexer, token, PESEC_TOKEN_KIND_SEMICOLON);
         case '(': return pesec_lexer_next_with(lexer, token, PESEC_TOKEN_KIND_PAREN_LEFT);
         case ')': return pesec_lexer_next_with(lexer, token, PESEC_TOKEN_KIND_PAREN_RIGHT);
+        case '{': return pesec_lexer_next_with(lexer, token, PESEC_TOKEN_KIND_BRACE_LEFT);
+        case '}': return pesec_lexer_next_with(lexer, token, PESEC_TOKEN_KIND_BRACE_RIGHT);
+        case '[': return pesec_lexer_next_with(lexer, token, PESEC_TOKEN_KIND_BRACKET_LEFT);
+        case ']': return pesec_lexer_next_with(lexer, token, PESEC_TOKEN_KIND_BRACKET_RIGHT);
         default:
             return PESEC_LEXER_RESULT_UNKNOWN_CHARACTER;
     }

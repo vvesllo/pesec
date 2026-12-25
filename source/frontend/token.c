@@ -43,6 +43,12 @@ size_t pesec_token_to_cstr(const pesec_token_t* restrict token, char* restrict b
 
         case PESEC_TOKEN_KIND_PAREN_LEFT: return snprintf(buffer, size, "[paren-left]");
         case PESEC_TOKEN_KIND_PAREN_RIGHT: return snprintf(buffer, size, "[paren-right]");
+
+        case PESEC_TOKEN_KIND_BRACE_LEFT: return snprintf(buffer, size, "[brace-left]");
+        case PESEC_TOKEN_KIND_BRACE_RIGHT: return snprintf(buffer, size, "[brace-right]");
+
+        case PESEC_TOKEN_KIND_BRACKET_LEFT: return snprintf(buffer, size, "[bracket-left]");
+        case PESEC_TOKEN_KIND_BRACKET_RIGHT: return snprintf(buffer, size, "[bracket-right]");
     }
 
     return 0;
