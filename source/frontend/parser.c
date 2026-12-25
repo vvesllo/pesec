@@ -1,10 +1,13 @@
 #include "include/frontend/parser.h"
 
+#include <stdlib.h>
+#include <string.h>
+
 #include "include/ast/assignment_node.h"
 #include "include/ast/binary_node.h"
+#include "include/ast/block_node.h"
 #include "include/ast/definition_node.h"
 #include "include/ast/literal_node.h"
-#include "include/ast/sequence_node.h"
 #include "include/ast/variable_node.h"
 #include "include/common/log.h"
 
@@ -82,7 +85,7 @@ static pesec_parser_result_t pesec_parser_parse_primary(
     pesec_node_id_t* restrict node_id
 );
 
-static pesec_parser_result_t pesec_parser_parse_sequence(
+static pesec_parser_result_t pesec_parser_parse_block(
     pesec_parser_t* restrict parser,
     pesec_ast_t* restrict ast,
     pesec_node_id_t* restrict node_id,
@@ -95,7 +98,7 @@ pesec_parser_result_t pesec_parser_parse(
     pesec_node_id_t* restrict node_id
 )
 {
-    return pesec_parser_parse_sequence(parser, ast, node_id, PESEC_TOKEN_KIND_EOF);
+    return pesec_parser_parse_block(parser, ast, node_id, PESEC_TOKEN_KIND_EOF);
 }
 
 static pesec_parser_result_t pesec_parser_parse_expression(
@@ -249,7 +252,7 @@ static pesec_parser_result_t pesec_parser_parse_primary(
     }
 }
 
-static pesec_parser_result_t pesec_parser_parse_sequence(
+static pesec_parser_result_t pesec_parser_parse_block(
     pesec_parser_t* restrict parser,
     pesec_ast_t* restrict ast,
     pesec_node_id_t* restrict node_id,
@@ -262,43 +265,79 @@ static pesec_parser_result_t pesec_parser_parse_sequence(
         return PESEC_PARSER_RESULT_SUCCESS;
     }
 
-    pesec_node_id_t current_sequence = PESEC_NODE_ID_INVALID;
+    pesec_node_id_t buffer[PESEC_BLOCK_NODE_CAPACITY];
+    pesec_node_id_t* statements = buffer;
+
+    size_t capacity = PESEC_BLOCK_NODE_CAPACITY;
+    size_t count = 0;
+
+    bool allocated = false;
 
     while (!pesec_parser_match(parser, terminator_kind))
     {
+        if (count >= capacity)
+        {
+            const size_t new_capacity = capacity << 1;
+
+            if (!allocated)
+            {
+                statements = (pesec_node_id_t*)malloc(new_capacity * sizeof(pesec_node_id_t));
+                if (statements == nullptr)
+                {
+                    *node_id = PESEC_NODE_ID_INVALID;
+                    return PESEC_PARSER_RESULT_AST_ERROR;
+                }
+                memcpy(statements, buffer, count * sizeof(pesec_node_id_t));
+                allocated = true;
+            }
+            else
+            {
+                const auto new_statements = (pesec_node_id_t*)realloc(
+                    statements,
+                    new_capacity * sizeof(pesec_node_id_t)
+                );
+                if (new_statements == nullptr)
+                {
+                    free(statements);
+                    *node_id = PESEC_NODE_ID_INVALID;
+                    return PESEC_PARSER_RESULT_AST_ERROR;
+                }
+                statements = new_statements;
+            }
+
+            capacity = new_capacity;
+        }
+
         pesec_node_id_t head = PESEC_NODE_ID_INVALID;
-        const pesec_parser_result_t result =
-                pesec_parser_parse_expression(parser, ast, &head, PESEC_BINDING_POWER_NONE);
+        const pesec_parser_result_t result = pesec_parser_parse_expression(
+            parser, ast, &head, PESEC_BINDING_POWER_NONE
+        );
 
         if (result != PESEC_PARSER_RESULT_SUCCESS)
         {
+            if (allocated) free(statements);
             *node_id = PESEC_NODE_ID_INVALID;
             return result;
         }
 
+        statements[count] = head;
+        count += 1;
+
         if (!pesec_parser_match(parser, PESEC_TOKEN_KIND_SEMICOLON))
         {
+            if (allocated) free(statements);
             *node_id = PESEC_NODE_ID_INVALID;
             return PESEC_PARSER_RESULT_UNEXPECTED_TOKEN;
         }
-        pesec_parser_advance(parser);
 
-        if (current_sequence == PESEC_NODE_ID_INVALID)
-        {
-            current_sequence = head;
-        }
-        else
-        {
-            const pesec_node_id_t new_sequence = pesec_sequence_node_new(ast, current_sequence, head);
-            if (new_sequence == PESEC_NODE_ID_INVALID)
-            {
-                *node_id = PESEC_NODE_ID_INVALID;
-                return PESEC_PARSER_RESULT_AST_INVALID_NODE_ID;
-            }
-            current_sequence = new_sequence;
-        }
+        pesec_parser_advance(parser);
     }
 
-    *node_id = current_sequence;
-    return PESEC_PARSER_RESULT_SUCCESS;
+    *node_id = pesec_block_node_new(ast, statements, count);
+
+    if (allocated) free(statements);
+
+    return *node_id == PESEC_NODE_ID_INVALID
+               ? PESEC_PARSER_RESULT_AST_ERROR
+               : PESEC_PARSER_RESULT_SUCCESS;
 }

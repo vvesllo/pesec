@@ -3,16 +3,15 @@
 
 pesec_node_id_t pesec_variable_node_new(pesec_ast_t* restrict ast, const pesec_string_view_t name)
 {
-    if (ast->size >= PESEC_AST_CAPACITY)
-        return PESEC_NODE_ID_INVALID;
-
-    const pesec_node_id_t node_id = ast->size;
-
-    ast->nodes[node_id].kind = PESEC_NODE_KIND_VARIABLE;
-    ast->nodes[node_id].data.variable = (pesec_variable_node_t){
-        .name = name
-    };
-    ast->size += 1;
+    const pesec_node_id_t node_id = pesec_ast_push_node(
+        ast,
+        PESEC_NODE_KIND_VARIABLE,
+        (pesec_node_data_t){
+            .variable = (pesec_variable_node_t){
+                .name = name,
+            },
+        }
+    );
 
     return node_id;
 }

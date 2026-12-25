@@ -1,5 +1,27 @@
 #include "include/ast/ast.h"
 
+#include <stdlib.h>
+#include <string.h>
+
+
+static bool pesec_ast_is_allocated(const pesec_ast_t* restrict ast)
+{
+    return ast->capacity > PESEC_AST_CAPACITY;
+}
+
+static pesec_node_t* pesec_ast_get_nodes(pesec_ast_t* restrict ast)
+{
+    return pesec_ast_is_allocated(ast)
+               ? ast->nodes.allocated
+               : ast->nodes.buffer;
+}
+
+static const pesec_node_t* pesec_ast_get_const_nodes(const pesec_ast_t* restrict ast)
+{
+    return pesec_ast_is_allocated(ast)
+               ? ast->nodes.allocated
+               : ast->nodes.buffer;
+}
 
 pesec_ast_t pesec_ast_new()
 {
@@ -10,11 +32,56 @@ pesec_ast_t pesec_ast_new()
     };
 }
 
+pesec_node_id_t pesec_ast_push_node(
+    pesec_ast_t* restrict ast,
+    const pesec_node_kind_t kind,
+    const pesec_node_data_t data
+)
+{
+    if (ast->size >= ast->capacity)
+    {
+        const size_t new_capacity = ast->capacity << 1;
+
+        if (pesec_ast_is_allocated(ast))
+        {
+            const auto new_nodes = (pesec_node_t*)realloc(ast->nodes.allocated, new_capacity * sizeof(pesec_node_t));
+            if (!new_nodes)
+                return PESEC_NODE_ID_INVALID;
+
+            ast->nodes.allocated = new_nodes;
+        }
+        else
+        {
+            ast->nodes.allocated = (pesec_node_t*)malloc(new_capacity * sizeof(pesec_node_t));
+            if (!ast->nodes.allocated)
+                return PESEC_NODE_ID_INVALID;
+
+            memcpy(ast->nodes.allocated, ast->nodes.buffer, ast->size * sizeof(pesec_node_t));
+        }
+
+        ast->capacity = new_capacity;
+    }
+
+    const pesec_node_id_t node_id = ast->size;
+    pesec_node_t* nodes = pesec_ast_get_nodes(ast);
+
+    nodes[node_id].kind = kind;
+    nodes[node_id].data = data;
+    ast->size += 1;
+
+    return node_id;
+}
+
 void pesec_ast_destroy(pesec_ast_t* restrict ast)
 {
+    if (pesec_ast_is_allocated(ast))
+    {
+        free(ast->nodes.allocated);
+        ast->nodes.allocated = nullptr;
+    }
+
     ast->capacity = PESEC_AST_CAPACITY;
     ast->size = 0;
-    // free allocated memory
 }
 
 const char* pesec_ast_result_as_cstr(const pesec_ast_result_t result)
@@ -42,14 +109,15 @@ pesec_ast_result_t pesec_ast_evaluate(
 {
     if (node_id == PESEC_NODE_ID_INVALID) return PESEC_AST_RESULT_INVALID_NODE_ID;
 
-    const pesec_node_t* node = &ast->nodes[node_id];
+    const pesec_node_t* nodes = pesec_ast_get_const_nodes(ast);
+    const pesec_node_t* node = &nodes[node_id];
+
     switch (node->kind)
     {
         case PESEC_NODE_KIND_LITERAL: return pesec_literal_node_evaluate(ast, node, environment, out);
         case PESEC_NODE_KIND_BINARY: return pesec_binary_node_evaluate(ast, node, environment, out);
         case PESEC_NODE_KIND_VARIABLE: return pesec_variable_node_evaluate(ast, node, environment, out);
         case PESEC_NODE_KIND_ASSIGNMENT: return pesec_assignment_node_evaluate(ast, node, environment, out);
-        case PESEC_NODE_KIND_SEQUENCE: return pesec_sequence_node_evaluate(ast, node, environment, out);
         case PESEC_NODE_KIND_CONDITIONAL: return pesec_conditional_node_evaluate(ast, node, environment, out);
         case PESEC_NODE_KIND_DEFINITION: return pesec_definition_node_evaluate(ast, node, environment, out);
         case PESEC_NODE_KIND_WHILE: return pesec_while_node_evaluate(ast, node, environment, out);

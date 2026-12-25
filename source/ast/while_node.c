@@ -7,18 +7,16 @@ pesec_node_id_t pesec_while_node_new(
     const pesec_node_id_t loop_body
 )
 {
-    if (ast->size >= PESEC_AST_CAPACITY)
-        return PESEC_NODE_ID_INVALID;
-
-    const pesec_node_id_t node_id = ast->size;
-
-    ast->nodes[node_id].kind = PESEC_NODE_KIND_WHILE;
-    ast->nodes[node_id].data.while_ = (pesec_while_node_t){
-        .condition = condition,
-        .loop_body = loop_body,
-    };
-
-    ast->size += 1;
+    const pesec_node_id_t node_id = pesec_ast_push_node(
+        ast,
+        PESEC_NODE_KIND_WHILE,
+        (pesec_node_data_t){
+            .while_ = (pesec_while_node_t){
+                .condition = condition,
+                .loop_body = loop_body,
+            },
+        }
+    );
 
     return node_id;
 }

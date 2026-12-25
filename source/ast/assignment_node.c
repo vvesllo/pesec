@@ -6,17 +6,16 @@ pesec_node_id_t pesec_assignment_node_new(
     const pesec_string_view_t name,
     const pesec_node_id_t value_node_id)
 {
-    if (ast->size >= PESEC_AST_CAPACITY)
-        return PESEC_NODE_ID_INVALID;
-
-    const pesec_node_id_t node_id = ast->size;
-
-    ast->nodes[node_id].kind = PESEC_NODE_KIND_ASSIGNMENT;
-    ast->nodes[node_id].data.assignment = (pesec_assignment_node_t){
-        .name = name,
-        .value_node_id = value_node_id,
-    };
-    ast->size += 1;
+    const pesec_node_id_t node_id = pesec_ast_push_node(
+        ast,
+        PESEC_NODE_KIND_ASSIGNMENT,
+        (pesec_node_data_t){
+            .assignment = (pesec_assignment_node_t){
+                .name = name,
+                .value_node_id = value_node_id,
+            },
+        }
+    );
 
     return node_id;
 }

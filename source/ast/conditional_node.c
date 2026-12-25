@@ -8,19 +8,18 @@ pesec_node_id_t pesec_conditional_node_new(
     const pesec_node_id_t else_body
 )
 {
-    if (ast->size >= PESEC_AST_CAPACITY)
-        return PESEC_NODE_ID_INVALID;
 
-    const pesec_node_id_t node_id = ast->size;
-
-    ast->nodes[node_id].kind = PESEC_NODE_KIND_CONDITIONAL;
-    ast->nodes[node_id].data.conditional = (pesec_conditional_node_t){
-        .condition = condition,
-        .then_body = then_body,
-        .else_body = else_body,
-    };
-
-    ast->size += 1;
+    const pesec_node_id_t node_id = pesec_ast_push_node(
+        ast,
+        PESEC_NODE_KIND_CONDITIONAL,
+        (pesec_node_data_t){
+            .conditional = (pesec_conditional_node_t){
+                .condition = condition,
+                .then_body = then_body,
+                .else_body = else_body,
+            },
+        }
+    );
 
     return node_id;
 }

@@ -8,7 +8,6 @@
 #include "assignment_node.h"
 #include "conditional_node.h"
 #include "definition_node.h"
-#include "sequence_node.h"
 #include "block_node.h"
 #include "while_node.h"
 #include "include/runtime/environment.h"
@@ -20,7 +19,6 @@ typedef enum pesec_node_kind: char
     PESEC_NODE_KIND_VARIABLE,
     PESEC_NODE_KIND_DEFINITION,
     PESEC_NODE_KIND_ASSIGNMENT,
-    PESEC_NODE_KIND_SEQUENCE,
     PESEC_NODE_KIND_BLOCK,
     PESEC_NODE_KIND_CONDITIONAL,
     PESEC_NODE_KIND_WHILE,
@@ -33,7 +31,6 @@ typedef union pesec_node_data
     pesec_variable_node_t variable;
     pesec_definition_node_t definition;
     pesec_assignment_node_t assignment;
-    pesec_sequence_node_t sequence;
     pesec_block_node_t block;
     pesec_conditional_node_t conditional;
     pesec_while_node_t while_;
@@ -47,12 +44,19 @@ typedef struct pesec_node
 
 typedef struct pesec_ast
 {
-    pesec_node_t nodes[PESEC_AST_CAPACITY];
+    union
+    {
+        pesec_node_t* allocated;
+        pesec_node_t buffer[PESEC_AST_CAPACITY];
+    } nodes;
+
     pesec_node_id_t capacity;
     pesec_node_id_t size;
 } pesec_ast_t;
 
 pesec_ast_t pesec_ast_new();
+
+pesec_node_id_t pesec_ast_push_node(pesec_ast_t* restrict ast, pesec_node_kind_t kind, pesec_node_data_t data);
 
 void pesec_ast_destroy(pesec_ast_t* restrict ast);
 

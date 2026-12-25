@@ -21,19 +21,17 @@ pesec_node_id_t pesec_binary_node_new(
     const pesec_node_id_t right
 )
 {
-    if (ast->size >= PESEC_AST_CAPACITY)
-        return PESEC_NODE_ID_INVALID;
-
-    const pesec_node_id_t node_id = ast->size;
-
-    ast->nodes[node_id].kind = PESEC_NODE_KIND_BINARY;
-    ast->nodes[node_id].data.binary = (pesec_binary_node_t){
-        .operation = operation,
-        .left = left,
-        .right = right,
-    };
-
-    ast->size += 1;
+    const pesec_node_id_t node_id = pesec_ast_push_node(
+        ast,
+        PESEC_NODE_KIND_BINARY,
+        (pesec_node_data_t){
+            .binary = (pesec_binary_node_t){
+                .operation = operation,
+                .left = left,
+                .right = right,
+            },
+        }
+    );
 
     return node_id;
 }
