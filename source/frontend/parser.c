@@ -6,13 +6,25 @@
 #include "include/ast/assignment_node.h"
 #include "include/ast/binary_node.h"
 #include "include/ast/block_node.h"
+#include "include/ast/call_node.h"
 #include "include/ast/conditional_node.h"
 #include "include/ast/debug_log_node.h"
 #include "include/ast/definition_node.h"
+#include "include/ast/function_node.h"
 #include "include/ast/literal_node.h"
 #include "include/ast/variable_node.h"
 #include "include/ast/while_node.h"
 #include "include/common/log.h"
+
+[[maybe_unused]] static void pesec_parser_print_token(const pesec_token_t* restrict token)
+{
+    constexpr size_t PESEC_TOKEN_BUFFER_MAX_CAPACITY = 128;
+    char buffer[PESEC_TOKEN_BUFFER_MAX_CAPACITY];
+
+    pesec_token_to_cstr(token, buffer, PESEC_TOKEN_BUFFER_MAX_CAPACITY);
+
+    pesec_log("%s", buffer);
+}
 
 typedef enum pesec_binding_power
 {
@@ -118,6 +130,8 @@ static pesec_parser_result_t pesec_parser_parse_expression(
     if (result != PESEC_PARSER_RESULT_SUCCESS)
     {
         pesec_log("failed to parse primary token");
+        pesec_parser_print_token(&parser->current);
+
         return result;
     }
 
@@ -199,6 +213,21 @@ static pesec_parser_result_t pesec_parser_parse_primary(
             }
 
             *node_id = pesec_variable_node_new(ast, name);
+
+            if (pesec_parser_match(parser, PESEC_TOKEN_KIND_PAREN_LEFT))
+            {
+                const pesec_node_id_t callee = *node_id;
+                pesec_parser_advance(parser);
+
+                if (!pesec_parser_match(parser, PESEC_TOKEN_KIND_PAREN_RIGHT))
+                    return PESEC_PARSER_RESULT_UNEXPECTED_TOKEN;
+
+                pesec_parser_advance(parser);
+
+                *node_id = pesec_call_node_new(ast, callee);
+                return PESEC_PARSER_RESULT_SUCCESS;
+            }
+
             return PESEC_PARSER_RESULT_SUCCESS;
         }
         case PESEC_TOKEN_KIND_PAREN_LEFT: {
@@ -325,6 +354,18 @@ static pesec_parser_result_t pesec_parser_parse_primary(
             if (result != PESEC_PARSER_RESULT_SUCCESS) return result;
 
             *node_id = pesec_debug_log_node_new(ast, value_node_id);
+            return PESEC_PARSER_RESULT_SUCCESS;
+        }
+        case PESEC_TOKEN_KIND_KEYWORD_FN: {
+            pesec_parser_advance(parser);
+            pesec_node_id_t body_node_id;
+
+            const pesec_parser_result_t result = pesec_parser_parse_expression(
+                parser, ast, &body_node_id, PESEC_BINDING_POWER_NONE
+            );
+            if (result != PESEC_PARSER_RESULT_SUCCESS) return result;
+
+            *node_id = pesec_function_node_new(ast, body_node_id);
             return PESEC_PARSER_RESULT_SUCCESS;
         }
         default:

@@ -71,6 +71,17 @@ pesec_node_id_t pesec_ast_push_node(
     return node_id;
 }
 
+bool pesec_ast_get_node(const pesec_ast_t* restrict ast, const pesec_node_id_t node_id, pesec_node_t* restrict out)
+{
+    if (node_id == PESEC_NODE_ID_INVALID || node_id >= ast->size)
+        return false;
+
+    const pesec_node_t* nodes = pesec_ast_get_const_nodes(ast);
+    *out = nodes[node_id];
+
+    return true;
+}
+
 void pesec_ast_destroy(pesec_ast_t* restrict ast)
 {
     if (pesec_ast_is_allocated(ast))
@@ -95,6 +106,10 @@ const char* pesec_ast_result_as_cstr(const pesec_ast_result_t result)
         case PESEC_AST_RESULT_ASSIGNMENT_FAILURE: return "assignment failure";
         case PESEC_AST_RESULT_OPERATION_FAILURE: return "operation failure";
         case PESEC_AST_RESULT_DEFINITION_FAILURE: return "definition failure";
+        case PESEC_AST_RESULT_INVALID_FUNCTION_BODY: return "invalid function body";
+        case PESEC_AST_RESULT_INVALID_CALLEE: return "invalid callee";
+        case PESEC_AST_RESULT_INVALID_CALLEE_KIND: return "invalid callee kind";
+        case PESEC_AST_RESULT_UNCALLABLE_VALUE: return "uncallable value";
     }
     return "unknown result";
 }
@@ -123,6 +138,8 @@ pesec_ast_result_t pesec_ast_evaluate(
         case PESEC_NODE_KIND_WHILE: return pesec_while_node_evaluate(ast, node, environment, out);
         case PESEC_NODE_KIND_BLOCK: return pesec_block_node_evaluate(ast, node, environment, out);
         case PESEC_NODE_KIND_DEBUG_LOG: return pesec_debug_log_node_evaluate(ast, node, environment, out);
+        case PESEC_NODE_KIND_FUNCTION: return pesec_function_node_evaluate(ast, node, environment, out);
+        case PESEC_NODE_KIND_CALL: return pesec_call_node_evaluate(ast, node, environment, out);
     }
 
     return PESEC_AST_RESULT_INVALID_NODE_ID;

@@ -6,15 +6,7 @@
 #include "include/frontend/lexer.h"
 #include "include/frontend/parser.h"
 
-[[maybe_unused]] static void print_token(const pesec_token_t* restrict token)
-{
-    constexpr size_t PESEC_TOKEN_BUFFER_MAX_CAPACITY = 128;
-    char buffer[PESEC_TOKEN_BUFFER_MAX_CAPACITY];
 
-    pesec_token_to_cstr(token, buffer, PESEC_TOKEN_BUFFER_MAX_CAPACITY);
-
-    pesec_log("%s", buffer);
-}
 
 int main()
 {

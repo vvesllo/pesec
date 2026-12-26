@@ -29,6 +29,15 @@ pesec_value_t pesec_value_new_string(const pesec_string_t string)
     };
 }
 
+pesec_value_t pesec_value_new_function(const pesec_function_t function)
+{
+    return (pesec_value_t){
+        .kind = PESEC_VALUE_KIND_FUNCTION,
+        .data.function = function,
+        .ref_count = 1
+    };
+}
+
 pesec_value_t pesec_value_new_none()
 {
     return (pesec_value_t){
@@ -60,6 +69,8 @@ void pesec_value_destroy(pesec_value_t* restrict value)
         case PESEC_VALUE_KIND_BOOL: break;
         case PESEC_VALUE_KIND_STRING: pesec_string_destroy(&value->data.string);
             break;
+        case PESEC_VALUE_KIND_FUNCTION: pesec_function_destroy(&value->data.function);
+            break;
     }
 }
 
@@ -71,6 +82,7 @@ bool pesec_value_get_bool(const pesec_value_t* restrict value)
         case PESEC_VALUE_KIND_NUMBER: return value->data.number != 0;
         case PESEC_VALUE_KIND_BOOL: return value->data.boolean;
         case PESEC_VALUE_KIND_STRING: return value->data.string.size != 0;
+        case PESEC_VALUE_KIND_FUNCTION: return true;
     }
 
     return false;
@@ -84,6 +96,7 @@ size_t pesec_value_to_cstr(const pesec_value_t* restrict value, char* restrict b
         case PESEC_VALUE_KIND_NUMBER: return snprintf(buffer, size, "<number:%.10g>", value->data.number);
         case PESEC_VALUE_KIND_BOOL: return snprintf(buffer, size, "<bool:%s>", value->data.boolean ? "true" : "false");
         case PESEC_VALUE_KIND_STRING: return pesec_string_to_cstr(&value->data.string, buffer, size);
+        case PESEC_VALUE_KIND_FUNCTION: return snprintf(buffer, size, "<function:%p>", (void*)&value->data.function);
     }
     return 0;
 }

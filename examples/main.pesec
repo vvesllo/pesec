@@ -1,5 +1,6 @@
-debug_log none;
-debug_log true;
-debug_log false;
-debug_log "hello";
-debug_log 69420;
+let f : fn {
+    69;
+};
+
+let a = f();
+debug_log a;

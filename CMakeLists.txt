@@ -25,6 +25,8 @@ add_executable(pesec
         source/ast/while_node.c
         source/ast/block_node.c
         source/ast/debug_log_node.c
+        source/ast/function_node.c
+        source/ast/call_node.c
 
         source/common/string_view.c
         source/common/string.c
@@ -32,6 +34,7 @@ add_executable(pesec
 
         source/runtime/value.c
         source/runtime/variable.c
+        source/runtime/function.c
         source/runtime/operations.c
         source/runtime/environment.c
         source/runtime/scope.c

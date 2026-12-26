@@ -11,6 +11,8 @@
 #include "block_node.h"
 #include "while_node.h"
 #include "debug_log_node.h"
+#include "function_node.h"
+#include "call_node.h"
 #include "include/runtime/environment.h"
 
 typedef enum pesec_node_kind: char
@@ -24,6 +26,8 @@ typedef enum pesec_node_kind: char
     PESEC_NODE_KIND_CONDITIONAL,
     PESEC_NODE_KIND_WHILE,
     PESEC_NODE_KIND_DEBUG_LOG,
+    PESEC_NODE_KIND_FUNCTION,
+    PESEC_NODE_KIND_CALL,
 } pesec_node_kind_t;
 
 typedef union pesec_node_data
@@ -37,6 +41,8 @@ typedef union pesec_node_data
     pesec_conditional_node_t conditional;
     pesec_while_node_t while_;
     pesec_debug_log_node_t debug_log;
+    pesec_function_node_t function;
+    pesec_call_node_t call;
 } pesec_node_data_t;
 
 typedef struct pesec_node
@@ -60,6 +66,8 @@ typedef struct pesec_ast
 pesec_ast_t pesec_ast_new();
 
 pesec_node_id_t pesec_ast_push_node(pesec_ast_t* restrict ast, pesec_node_kind_t kind, pesec_node_data_t data);
+
+bool pesec_ast_get_node(const pesec_ast_t* restrict ast, pesec_node_id_t node_id, pesec_node_t* restrict out);
 
 void pesec_ast_destroy(pesec_ast_t* restrict ast);
 
