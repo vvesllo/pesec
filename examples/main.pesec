@@ -1,6 +1,8 @@
 let f : fn {
-    69;
+    fn {
+        69;
+    };
 };
 
-let a = f();
+let a = f()();
 debug_log a;
