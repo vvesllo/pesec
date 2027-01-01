@@ -100,6 +100,12 @@ static pesec_parser_result_t pesec_parser_parse_primary(
     pesec_node_id_t* restrict node_id
 );
 
+static pesec_parser_result_t pesec_parser_parse_postfix(
+    pesec_parser_t* restrict parser,
+    pesec_ast_t* restrict ast,
+    pesec_node_id_t* restrict node_id
+);
+
 static pesec_parser_result_t pesec_parser_parse_block(
     pesec_parser_t* restrict parser,
     pesec_ast_t* restrict ast,
@@ -135,6 +141,15 @@ static pesec_parser_result_t pesec_parser_parse_expression(
         return result;
     }
 
+    result = pesec_parser_parse_postfix(parser, ast, &left);
+
+    if (result != PESEC_PARSER_RESULT_SUCCESS)
+    {
+        pesec_log("failed to parse postfix token");
+        pesec_parser_print_token(&parser->current);
+        return result;
+    }
+
     for (;;)
     {
         const pesec_binding_power_t right_binding_power = pesec_parser_infix_binding_power(parser->current.kind);
@@ -165,72 +180,47 @@ static pesec_parser_result_t pesec_parser_parse_primary(
 {
     switch (parser->current.kind)
     {
-        case PESEC_TOKEN_KIND_NUMBER: {
+        case PESEC_TOKEN_KIND_NUMBER:
+        {
             const double value = parser->current.data.number;
             pesec_parser_advance(parser);
             *node_id = pesec_literal_node_new(ast, pesec_value_new_number(value));
             return PESEC_PARSER_RESULT_SUCCESS;
         }
-        case PESEC_TOKEN_KIND_STRING: {
+        case PESEC_TOKEN_KIND_STRING:
+        {
             const pesec_string_view_t value = parser->current.data.string_view;
             pesec_parser_advance(parser);
             *node_id = pesec_literal_node_new(ast, pesec_value_new_string(pesec_string_new(value.data, value.size)));
             return PESEC_PARSER_RESULT_SUCCESS;
         }
-        case PESEC_TOKEN_KIND_KEYWORD_NONE: {
+        case PESEC_TOKEN_KIND_KEYWORD_NONE:
+        {
             pesec_parser_advance(parser);
             *node_id = pesec_literal_node_new(ast, pesec_value_new_none());
             return PESEC_PARSER_RESULT_SUCCESS;
         }
-        case PESEC_TOKEN_KIND_KEYWORD_TRUE: {
+        case PESEC_TOKEN_KIND_KEYWORD_TRUE:
+        {
             pesec_parser_advance(parser);
             *node_id = pesec_literal_node_new(ast, pesec_value_new_bool(true));
             return PESEC_PARSER_RESULT_SUCCESS;
         }
-        case PESEC_TOKEN_KIND_KEYWORD_FALSE: {
+        case PESEC_TOKEN_KIND_KEYWORD_FALSE:
+        {
             pesec_parser_advance(parser);
             *node_id = pesec_literal_node_new(ast, pesec_value_new_bool(false));
             return PESEC_PARSER_RESULT_SUCCESS;
         }
-        case PESEC_TOKEN_KIND_IDENTIFIER: {
+        case PESEC_TOKEN_KIND_IDENTIFIER:
+        {
             const pesec_string_view_t name = parser->current.data.string_view;
             pesec_parser_advance(parser);
-
-            if (pesec_parser_match(parser, PESEC_TOKEN_KIND_EQUAL))
-            {
-                pesec_parser_advance(parser);
-
-                pesec_node_id_t value_node_id;
-                const pesec_parser_result_t result = pesec_parser_parse_expression(
-                    parser, ast,
-                    &value_node_id,
-                    PESEC_BINDING_POWER_NONE
-                );
-                if (result != PESEC_PARSER_RESULT_SUCCESS) return result;
-
-                *node_id = pesec_assignment_node_new(ast, name, value_node_id);
-                return PESEC_PARSER_RESULT_SUCCESS;
-            }
-
             *node_id = pesec_variable_node_new(ast, name);
-
-            if (pesec_parser_match(parser, PESEC_TOKEN_KIND_PAREN_LEFT))
-            {
-                const pesec_node_id_t callee = *node_id;
-                pesec_parser_advance(parser);
-
-                if (!pesec_parser_match(parser, PESEC_TOKEN_KIND_PAREN_RIGHT))
-                    return PESEC_PARSER_RESULT_UNEXPECTED_TOKEN;
-
-                pesec_parser_advance(parser);
-
-                *node_id = pesec_call_node_new(ast, callee);
-                return PESEC_PARSER_RESULT_SUCCESS;
-            }
-
             return PESEC_PARSER_RESULT_SUCCESS;
         }
-        case PESEC_TOKEN_KIND_PAREN_LEFT: {
+        case PESEC_TOKEN_KIND_PAREN_LEFT:
+        {
             pesec_parser_advance(parser);
             const pesec_parser_result_t result = pesec_parser_parse_expression(
                 parser, ast, node_id, PESEC_BINDING_POWER_NONE
@@ -243,7 +233,8 @@ static pesec_parser_result_t pesec_parser_parse_primary(
             pesec_parser_advance(parser);
             return PESEC_PARSER_RESULT_SUCCESS;
         }
-        case PESEC_TOKEN_KIND_BRACE_LEFT: {
+        case PESEC_TOKEN_KIND_BRACE_LEFT:
+        {
             pesec_parser_advance(parser);
             const pesec_parser_result_t result = pesec_parser_parse_block(
                 parser, ast, node_id, PESEC_TOKEN_KIND_BRACE_RIGHT
@@ -256,7 +247,8 @@ static pesec_parser_result_t pesec_parser_parse_primary(
             pesec_parser_advance(parser);
             return PESEC_PARSER_RESULT_SUCCESS;
         }
-        case PESEC_TOKEN_KIND_KEYWORD_LET: {
+        case PESEC_TOKEN_KIND_KEYWORD_LET:
+        {
             pesec_parser_advance(parser);
 
             if (!pesec_parser_match(parser, PESEC_TOKEN_KIND_IDENTIFIER))
@@ -304,7 +296,8 @@ static pesec_parser_result_t pesec_parser_parse_primary(
             );
             return PESEC_PARSER_RESULT_SUCCESS;
         }
-        case PESEC_TOKEN_KIND_KEYWORD_IF: {
+        case PESEC_TOKEN_KIND_KEYWORD_IF:
+        {
             pesec_parser_advance(parser);
             pesec_node_id_t condition_node_id;
             pesec_node_id_t then_body_node_id;
@@ -328,7 +321,8 @@ static pesec_parser_result_t pesec_parser_parse_primary(
             *node_id = pesec_conditional_node_new(ast, condition_node_id, then_body_node_id, else_body_node_id);
             return PESEC_PARSER_RESULT_SUCCESS;
         }
-        case PESEC_TOKEN_KIND_KEYWORD_WHILE: {
+        case PESEC_TOKEN_KIND_KEYWORD_WHILE:
+        {
             pesec_parser_advance(parser);
             pesec_node_id_t condition_node_id;
             pesec_node_id_t loop_body_node_id;
@@ -344,7 +338,8 @@ static pesec_parser_result_t pesec_parser_parse_primary(
             *node_id = pesec_while_node_new(ast, condition_node_id, loop_body_node_id);
             return PESEC_PARSER_RESULT_SUCCESS;
         }
-        case PESEC_TOKEN_KIND_KEYWORD_DEBUG_LOG: {
+        case PESEC_TOKEN_KIND_KEYWORD_DEBUG_LOG:
+        {
             pesec_parser_advance(parser);
             pesec_node_id_t value_node_id = PESEC_NODE_ID_INVALID;
 
@@ -356,7 +351,8 @@ static pesec_parser_result_t pesec_parser_parse_primary(
             *node_id = pesec_debug_log_node_new(ast, value_node_id);
             return PESEC_PARSER_RESULT_SUCCESS;
         }
-        case PESEC_TOKEN_KIND_KEYWORD_FN: {
+        case PESEC_TOKEN_KIND_KEYWORD_FN:
+        {
             pesec_parser_advance(parser);
             pesec_node_id_t body_node_id;
 
@@ -372,6 +368,54 @@ static pesec_parser_result_t pesec_parser_parse_primary(
             *node_id = PESEC_NODE_ID_INVALID;
             return PESEC_PARSER_RESULT_UNEXPECTED_TOKEN;
     }
+}
+
+static pesec_parser_result_t pesec_parser_parse_postfix(
+    pesec_parser_t* restrict parser,
+    pesec_ast_t* restrict ast,
+    pesec_node_id_t* restrict node_id
+)
+{
+    for (;;)
+    {
+        switch (parser->current.kind)
+        {
+            case PESEC_TOKEN_KIND_EQUAL:
+            {
+                const pesec_node_id_t target = *node_id;
+                pesec_parser_advance(parser);
+
+                pesec_node_id_t value_node_id;
+                const pesec_parser_result_t result = pesec_parser_parse_expression(
+                    parser, ast,
+                    &value_node_id,
+                    PESEC_BINDING_POWER_NONE
+                );
+                if (result != PESEC_PARSER_RESULT_SUCCESS) return result;
+
+                *node_id = pesec_assignment_node_new(ast, target, value_node_id);
+                break;
+            }
+
+            case PESEC_TOKEN_KIND_PAREN_LEFT:
+            {
+                const pesec_node_id_t callee = *node_id;
+                pesec_parser_advance(parser);
+
+                if (!pesec_parser_match(parser, PESEC_TOKEN_KIND_PAREN_RIGHT))
+                    return PESEC_PARSER_RESULT_UNEXPECTED_TOKEN;
+
+                pesec_parser_advance(parser);
+
+                *node_id = pesec_call_node_new(ast, callee);
+                break;
+            }
+            default:
+                return PESEC_PARSER_RESULT_SUCCESS;
+        }
+    }
+
+    return PESEC_PARSER_RESULT_SUCCESS;
 }
 
 static pesec_parser_result_t pesec_parser_parse_block(
@@ -411,8 +455,7 @@ static pesec_parser_result_t pesec_parser_parse_block(
                 }
                 memcpy(statements, buffer, count * sizeof(pesec_node_id_t));
                 allocated = true;
-            }
-            else
+            } else
             {
                 const auto new_statements = (pesec_node_id_t*)realloc(
                     statements,

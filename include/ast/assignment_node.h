@@ -8,13 +8,13 @@
 
 typedef struct pesec_assignment_node
 {
-    pesec_string_view_t name;
+    pesec_node_id_t target_node_id;
     pesec_node_id_t value_node_id;
 } pesec_assignment_node_t;
 
 pesec_node_id_t pesec_assignment_node_new(
     pesec_ast_t* restrict ast,
-    pesec_string_view_t name,
+    pesec_node_id_t target_node_id,
     pesec_node_id_t value_node_id
 );
 
