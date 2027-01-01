@@ -53,12 +53,7 @@ typedef struct pesec_node
 
 typedef struct pesec_ast
 {
-    union
-    {
-        pesec_node_t* allocated;
-        pesec_node_t buffer[PESEC_AST_CAPACITY];
-    } nodes;
-
+    pesec_node_t* nodes;
     pesec_node_id_t capacity;
     pesec_node_id_t size;
 } pesec_ast_t;

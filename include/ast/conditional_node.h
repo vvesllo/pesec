@@ -19,6 +19,8 @@ pesec_node_id_t pesec_conditional_node_new(
     pesec_node_id_t else_body
 );
 
+void pesec_conditional_node_destroy(const pesec_conditional_node_t* restrict conditional_node);
+
 pesec_ast_result_t pesec_conditional_node_evaluate(
     const pesec_ast_t* restrict ast,
     const pesec_node_t* restrict node,

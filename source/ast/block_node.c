@@ -8,25 +8,18 @@
 pesec_node_id_t pesec_block_node_new(
     pesec_ast_t* restrict ast,
     const pesec_node_id_t* restrict node_ids,
-    const size_t count
+    const size_t size
 )
 {
     auto block_node = (pesec_block_node_t){
         .node_ids = {},
-        .count = count
+        .size = size
     };
 
-    if (count > PESEC_BLOCK_NODE_CAPACITY)
-    {
-        block_node.node_ids.allocated = (pesec_node_id_t*)calloc(count, sizeof(pesec_node_id_t));
-        if (block_node.node_ids.allocated == nullptr)
-            return PESEC_NODE_ID_INVALID;
-        memcpy(block_node.node_ids.allocated, node_ids, sizeof(pesec_node_id_t) * count);
-    }
-    else
-    {
-        memcpy(block_node.node_ids.buffer, node_ids, sizeof(pesec_node_id_t) * count);
-    }
+    block_node.node_ids = (pesec_node_id_t*)calloc(size, sizeof(pesec_node_id_t));
+    if (block_node.node_ids == nullptr)
+        return PESEC_NODE_ID_INVALID;
+    memcpy(block_node.node_ids, node_ids, sizeof(pesec_node_id_t) * size);
 
     const pesec_node_id_t node_id = pesec_ast_push_node(
         ast,
@@ -37,6 +30,13 @@ pesec_node_id_t pesec_block_node_new(
     );
 
     return node_id;
+}
+
+void pesec_block_node_destroy(pesec_block_node_t* restrict block_node)
+{
+    free(block_node->node_ids);
+    block_node->node_ids = nullptr;
+    block_node->size = 0;
 }
 
 pesec_ast_result_t pesec_block_node_evaluate(
@@ -51,13 +51,9 @@ pesec_ast_result_t pesec_block_node_evaluate(
     pesec_ast_result_t result = PESEC_AST_RESULT_SUCCESS;
     *out = pesec_value_new_none();
 
-    const pesec_node_id_t* node_ids = node->data.block.count > PESEC_BLOCK_NODE_CAPACITY
-                                          ? node->data.block.node_ids.allocated
-                                          : node->data.block.node_ids.buffer;
-
-    for (size_t i = 0; i < node->data.block.count; i++)
+    for (size_t i = 0; i < node->data.block.size; i++)
     {
-        result = pesec_ast_evaluate(ast, node_ids[i], environment, out);
+        result = pesec_ast_evaluate(ast, node->data.block.node_ids[i], environment, out);
         if (result != PESEC_AST_RESULT_SUCCESS)
             break;
     }

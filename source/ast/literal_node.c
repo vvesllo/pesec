@@ -16,6 +16,11 @@ pesec_node_id_t pesec_literal_node_new(pesec_ast_t* restrict ast, const pesec_va
     return node_id;
 }
 
+void pesec_literal_node_destroy(const pesec_literal_node_t* restrict literal_node)
+{
+    (void)literal_node;
+}
+
 pesec_ast_result_t pesec_literal_node_evaluate(
     const pesec_ast_t* restrict ast,
     const pesec_node_t* restrict node,

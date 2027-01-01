@@ -1,8 +1,5 @@
 #include "include/runtime/environment.h"
 
-#include "include/ast/types.h"
-
-
 pesec_environment_t pesec_environment_new()
 {
     return (pesec_environment_t){

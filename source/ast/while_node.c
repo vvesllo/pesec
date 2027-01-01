@@ -21,6 +21,11 @@ pesec_node_id_t pesec_while_node_new(
     return node_id;
 }
 
+void pesec_while_node_destroy(const pesec_while_node_t* restrict while_node)
+{
+    (void)while_node;
+}
+
 pesec_ast_result_t pesec_while_node_evaluate(
     const pesec_ast_t* restrict ast,
     const pesec_node_t* restrict node,

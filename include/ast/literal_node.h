@@ -12,6 +12,8 @@ typedef struct pesec_literal_node
 
 pesec_node_id_t pesec_literal_node_new(pesec_ast_t* restrict ast, pesec_value_t value);
 
+void pesec_literal_node_destroy(const pesec_literal_node_t* restrict literal_node);
+
 pesec_ast_result_t pesec_literal_node_evaluate(
     const pesec_ast_t* restrict ast,
     const pesec_node_t* restrict node,

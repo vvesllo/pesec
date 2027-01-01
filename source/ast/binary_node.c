@@ -36,6 +36,11 @@ pesec_node_id_t pesec_binary_node_new(
     return node_id;
 }
 
+void pesec_binary_node_destroy(const pesec_binary_node_t* restrict binary_node)
+{
+    (void)binary_node;
+}
+
 pesec_ast_result_t pesec_binary_node_evaluate(
     const pesec_ast_t* restrict ast,
     const pesec_node_t* restrict node,

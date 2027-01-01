@@ -18,6 +18,8 @@ pesec_node_id_t pesec_assignment_node_new(
     pesec_node_id_t value_node_id
 );
 
+void pesec_assignment_node_destroy(const pesec_assignment_node_t* restrict assignment_node);
+
 pesec_ast_result_t pesec_assignment_node_evaluate(
     const pesec_ast_t* restrict ast,
     const pesec_node_t* restrict node,

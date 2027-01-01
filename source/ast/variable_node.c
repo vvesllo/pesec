@@ -16,6 +16,11 @@ pesec_node_id_t pesec_variable_node_new(pesec_ast_t* restrict ast, const pesec_s
     return node_id;
 }
 
+void pesec_variable_node_destroy(const pesec_variable_node_t* restrict variable_node)
+{
+    (void)variable_node;
+}
+
 pesec_ast_result_t pesec_variable_node_evaluate(
     const pesec_ast_t* restrict ast,
     const pesec_node_t* restrict node,

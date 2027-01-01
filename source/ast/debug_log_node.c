@@ -17,6 +17,11 @@ pesec_node_id_t pesec_debug_log_node_new(pesec_ast_t* restrict ast, const pesec_
     return node_id;
 }
 
+void pesec_debug_log_node_destroy(const pesec_debug_log_node_t* restrict debug_log_node)
+{
+    (void)debug_log_node;
+}
+
 pesec_ast_result_t pesec_debug_log_node_evaluate(
     const pesec_ast_t* restrict ast,
     const pesec_node_t* restrict node,

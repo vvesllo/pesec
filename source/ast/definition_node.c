@@ -23,6 +23,11 @@ pesec_node_id_t pesec_definition_node_new(
     return node_id;
 }
 
+void pesec_definition_node_destroy(const pesec_definition_node_t* restrict definition_node)
+{
+    (void)definition_node;
+}
+
 pesec_ast_result_t pesec_definition_node_evaluate(
     const pesec_ast_t* restrict ast,
     const pesec_node_t* restrict node,

@@ -13,6 +13,8 @@ typedef struct pesec_variable_node
 
 pesec_node_id_t pesec_variable_node_new(pesec_ast_t* restrict ast, pesec_string_view_t name);
 
+void pesec_variable_node_destroy(const pesec_variable_node_t* restrict variable_node);
+
 pesec_ast_result_t pesec_variable_node_evaluate(
     const pesec_ast_t* restrict ast,
     const pesec_node_t* restrict node,
